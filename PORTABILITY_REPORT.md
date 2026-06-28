@@ -156,7 +156,8 @@ Then restore or delete:
 ## Git Metadata
 
 - Branch: `codex/apex-os-v2-portable`
-- Commit SHA: recorded in final response after commit
+- Core portable commit SHA: `a9cc3f1`
+- Final commit SHA: recorded in final response after this metadata update is committed
 - Remote URL: not configured locally
 - PR: not created
 - Push status: local commit only; see `PUSH_INSTRUCTIONS.md`

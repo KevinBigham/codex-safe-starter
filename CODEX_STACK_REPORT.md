@@ -99,7 +99,8 @@ PowerShell equivalents are included.
 To be finalized after validation, commit, and push:
 
 - Branch: `codex/apex-os-v2-portable`
-- Commit: recorded in final response after commit
+- Core portable commit: `a9cc3f1`
+- Final commit: recorded in final response after this metadata update is committed
 - Remote: not configured locally
 - PR: not created
 - Push status: local commit only; see `PUSH_INSTRUCTIONS.md`
