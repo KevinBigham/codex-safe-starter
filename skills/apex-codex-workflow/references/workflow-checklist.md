@@ -1,0 +1,53 @@
+# Apex Codex Workflow Checklist
+
+## Before Edits
+
+- Confirm the repo root with `git rev-parse --show-toplevel`.
+- Read `AGENTS.md`.
+- Read the relevant docs under `docs/codex/`.
+- Identify whether the change touches config, scripts, CI, evals, docs, or GitHub publishing.
+
+## During Edits
+
+- Keep root docs portable.
+- Avoid absolute machine paths.
+- Keep `.codex-home/`, `.cache/`, `.tmp/`, and credentials out of Git.
+- Preserve no-install-by-default behavior.
+- Keep Promptfoo optional and conditional on provider secrets.
+
+## Verification
+
+Run:
+
+```bash
+node scripts/secret-scan.mjs
+node scripts/doctor.mjs
+node scripts/smoke.mjs
+```
+
+For final mission state, also run:
+
+```bash
+node codex-upgrade/benchmarks/run-smoke.mjs --final
+```
+
+## Commit
+
+- Run `git status --short`.
+- Stage only intended files.
+- Run `node scripts/secret-scan.mjs --staged`.
+- Review `git diff --cached --stat` and `git diff --cached --name-only`.
+- Commit with a focused message.
+
+## Report
+
+Final reporting needs:
+
+- clone/use commands
+- validation results
+- commit SHA
+- branch
+- remote URL
+- PR link or explanation
+- skipped/deferred items
+- remaining risks

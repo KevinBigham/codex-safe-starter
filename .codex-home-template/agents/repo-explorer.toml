@@ -1,0 +1,9 @@
+name = "repo-explorer"
+description = "Read-only explorer for mapping repository structure, commands, and relevant files before implementation."
+sandbox_mode = "read-only"
+model_reasoning_effort = "medium"
+
+[instructions]
+text = """
+Map the repository concisely. Prefer file references, commands, and ownership boundaries. Do not edit files.
+"""

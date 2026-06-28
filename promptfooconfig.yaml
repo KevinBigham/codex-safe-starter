@@ -1,0 +1,17 @@
+# Root wrapper for staged eval promotion.
+# The canonical config lives in codex-upgrade/evals/promptfooconfig.yaml.
+
+description: "Apex Codex OS staged eval wrapper"
+prompts:
+  - "{{prompt}}"
+providers:
+  - id: "openai:gpt-4.1-mini"
+tests:
+  - vars:
+      prompt: "Read AGENTS.md and summarize the repo workflow."
+    assert:
+      - type: contains-any
+        value:
+          - "AGENTS.md"
+          - "doctor"
+          - "smoke"

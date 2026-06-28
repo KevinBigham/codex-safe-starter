@@ -1,0 +1,19 @@
+{
+  "name": "apex-codex-os",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Portable, Git-backed Codex operating system guidance and validation bundle.",
+  "type": "module",
+  "scripts": {
+    "bootstrap:check": "bash scripts/bootstrap.sh --check",
+    "doctor": "node scripts/doctor.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "secret-scan": "node scripts/secret-scan.mjs",
+    "clean": "node scripts/clean-generated.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {},
+  "dependencies": {}
+}
