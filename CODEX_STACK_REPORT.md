@@ -61,6 +61,15 @@ Inherited v1 artifacts were updated to be portable and to remove machine-specifi
 
 Final validation commands are recorded here and in `codex-upgrade/benchmarks/RESULTS.md`.
 
+Clean local clone validation passed with:
+
+```bash
+./scripts/bootstrap.sh --check
+node scripts/doctor.mjs
+node scripts/smoke.mjs
+node codex-upgrade/benchmarks/run-smoke.mjs --final
+```
+
 ## Validation Commands
 
 Required local validation:
@@ -100,7 +109,8 @@ To be finalized after validation, commit, and push:
 
 - Branch: `codex/apex-os-v2-portable`
 - Core portable commit: `a9cc3f1`
-- Final commit: recorded in final response after this metadata update is committed
+- Metadata commit: `111e03e`
+- Final commit: recorded in final response after clean-clone validation evidence is committed
 - Remote: not configured locally
 - PR: not created
 - Push status: local commit only; see `PUSH_INSTRUCTIONS.md`

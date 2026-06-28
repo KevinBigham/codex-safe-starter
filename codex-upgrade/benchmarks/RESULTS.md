@@ -65,3 +65,25 @@ Notes:
 - `node scripts/smoke.mjs` passed, including clean-copy portability validation.
 - `node codex-upgrade/benchmarks/run-smoke.mjs --final` passed.
 - `PUSH_INSTRUCTIONS.md` was created because no remote, GitHub CLI, or shell GitHub token was available.
+
+## 2026-06-28 - Clean Clone Validation
+
+Commands:
+
+```bash
+git clone <LOCAL_REPO_PATH> <TEMP_DIR>/apex-codex-os
+cd <TEMP_DIR>/apex-codex-os
+git checkout codex/apex-os-v2-portable
+./scripts/bootstrap.sh --check
+node scripts/doctor.mjs
+node scripts/smoke.mjs
+node codex-upgrade/benchmarks/run-smoke.mjs --final
+```
+
+Result: pass.
+
+Notes:
+
+- Bootstrap copied `.codex-home-template/` into ignored `.codex-home/`.
+- Doctor passed with documented warnings for missing optional `gh` and remote privacy not locally provable.
+- Smoke passed, including nested clean-copy portability validation.

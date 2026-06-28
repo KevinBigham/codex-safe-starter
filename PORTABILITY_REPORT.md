@@ -130,6 +130,24 @@ The CI workflow skips when `OPENAI_API_KEY` is absent. To enable:
 - Promptfoo model-scored evals require approved provider secret handling.
 - Reports cannot contain their own final commit SHA without changing that SHA; the final response records the exact final commit SHA.
 
+## Validation Evidence
+
+Validated from the isolated repo and from a clean local clone:
+
+```bash
+./scripts/bootstrap.sh --check
+node scripts/doctor.mjs
+node scripts/smoke.mjs
+node codex-upgrade/benchmarks/run-smoke.mjs --final
+```
+
+Result: pass.
+
+Warnings:
+
+- `gh` is missing, so automatic GitHub repo creation and PR creation were not available.
+- Remote privacy cannot be proven locally until a private GitHub remote is configured.
+
 ## Rollback
 
 To roll back this portable layer:
@@ -157,7 +175,8 @@ Then restore or delete:
 
 - Branch: `codex/apex-os-v2-portable`
 - Core portable commit SHA: `a9cc3f1`
-- Final commit SHA: recorded in final response after this metadata update is committed
+- Metadata commit SHA: `111e03e`
+- Final commit SHA: recorded in final response after clean-clone validation evidence is committed
 - Remote URL: not configured locally
 - PR: not created
 - Push status: local commit only; see `PUSH_INSTRUCTIONS.md`
