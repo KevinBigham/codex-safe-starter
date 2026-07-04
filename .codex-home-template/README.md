@@ -17,3 +17,5 @@ pwsh ./scripts/codex-portable.ps1
 ```
 
 The template is intentionally minimal. It does not include credentials, provider auth, global plugins, global skills, or machine-specific paths.
+
+Shared v3 project agents are committed under `.codex/agents/`. The template `agents/` folder is only a pointer for optional personal, machine-local agent examples.

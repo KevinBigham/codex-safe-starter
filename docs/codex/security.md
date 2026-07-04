@@ -37,13 +37,20 @@ Global config changes require a proposed diff and explicit approval.
 
 ## MCP
 
-Keep MCP minimal and bounded.
+Keep MCP minimal and bounded. V3 does not activate repo-local MCP by default.
 
 - Use OpenAI Docs MCP for OpenAI/Codex documentation.
 - Use Context7 only when current library docs matter.
 - Use GitHub MCP only when repository/issue/PR context is needed.
 - Prefer read-only or least-required scopes.
 - Do not commit tokens. Use environment variable placeholders in docs only.
+
+## Hooks, Rules, Plugins, And Agents
+
+- Project agents live in `.codex/agents/` and must stay read-only unless a future plan explicitly justifies a writer.
+- Canonical repo skills live in `.agents/skills/`; do not duplicate live skill names in `skills/`.
+- Hooks, rules, plugins, and permission profiles are staged in docs first. Activate them only after security review, validation, approval, and rollback notes.
+- Do not use `--dangerously-bypass-hook-trust`, yolo, madmax, bypass, or full-access modes for this repo.
 
 ## Network And Sandbox
 

@@ -87,3 +87,25 @@ Notes:
 - Bootstrap copied `.codex-home-template/` into ignored `.codex-home/`.
 - Doctor passed with documented warnings for missing optional `gh` and remote privacy not locally provable.
 - Smoke passed, including nested clean-copy portability validation.
+
+## 2026-07-04 - V3 Current Discovery Validation
+
+Commands:
+
+```bash
+./scripts/bootstrap.sh --check
+node scripts/doctor.mjs --ci
+node scripts/secret-scan.mjs
+node scripts/smoke.mjs
+node codex-upgrade/benchmarks/run-smoke.mjs --final
+```
+
+Result: pass.
+
+Notes:
+
+- Bootstrap passed and copied only the portable-home agent README into ignored `.codex-home/`.
+- Doctor passed with a warning that no Git remote is configured.
+- Secret scan passed.
+- Smoke passed, including clean-copy portability validation.
+- Final benchmark passed with v3 canonical `.agents/skills/` and read-only `.codex/agents/` checks.

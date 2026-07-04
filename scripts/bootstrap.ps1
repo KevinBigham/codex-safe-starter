@@ -55,6 +55,6 @@ if (Test-Path ".codex-home-template") {
 
 Write-Host ""
 Write-Host "Next:"
-Write-Host "  node scripts/doctor.mjs"
+Write-Host "  node scripts/doctor.mjs --ci"
 Write-Host "  node scripts/smoke.mjs"
 Write-Host "  pwsh ./scripts/codex-portable.ps1"

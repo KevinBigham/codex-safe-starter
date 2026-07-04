@@ -6,7 +6,7 @@
 git clone <PRIVATE_REPO_URL> apex-codex-os
 cd apex-codex-os
 ./scripts/bootstrap.sh --check
-node scripts/doctor.mjs
+node scripts/doctor.mjs --ci
 node scripts/smoke.mjs
 ./scripts/codex-portable.sh
 ```
@@ -17,7 +17,7 @@ PowerShell:
 git clone <PRIVATE_REPO_URL> apex-codex-os
 cd apex-codex-os
 pwsh ./scripts/bootstrap.ps1 -Check
-node scripts/doctor.mjs
+node scripts/doctor.mjs --ci
 node scripts/smoke.mjs
 pwsh ./scripts/codex-portable.ps1
 ```
@@ -48,12 +48,14 @@ Missing optional tools should warn, not fail setup.
 Project-local and committed:
 
 - `AGENTS.md`
+- `.agents/skills/`
 - `.codex/config.toml`
+- `.codex/agents/`
 - `.codex-home-template/`
 - `docs/`
 - `scripts/`
 - `codex-upgrade/`
-- `skills/`
+- `skills/README.md`
 
 Machine-local and ignored:
 
@@ -77,6 +79,6 @@ Then it launches `codex` with the arguments you pass. This isolates local Codex 
 
 1. Pull the latest private repo changes.
 2. Run `./scripts/bootstrap.sh --check`.
-3. Run `node scripts/doctor.mjs`.
+3. Run `node scripts/doctor.mjs --ci`.
 4. Run `node scripts/smoke.mjs`.
 5. Review `PORTABILITY_REPORT.md` for known risks.

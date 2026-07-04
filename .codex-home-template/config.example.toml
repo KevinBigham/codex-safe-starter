@@ -16,3 +16,7 @@ goals = true
 [shell_environment_policy]
 inherit = "core"
 ignore_default_excludes = false
+
+[agents]
+max_threads = 4
+max_depth = 1

@@ -1,6 +1,6 @@
 # Push Instructions
 
-Push was not completed automatically because this repo has no configured remote, `gh` is not installed, and no GitHub token is present in the shell environment.
+Push is not completed automatically when this repo has no configured private remote, `gh` is unavailable or unauthenticated, or remote privacy cannot be proven locally.
 
 Do not create a public repository for this project.
 
@@ -16,10 +16,10 @@ gh repo create apex-codex-os --private --source=. --remote=origin --push
 If you want a branch and PR instead:
 
 ```bash
-git checkout codex/apex-os-v2-portable
+git checkout codex/apex-os-v3-discovery
 gh repo create apex-codex-os --private --source=. --remote=origin
-git push -u origin codex/apex-os-v2-portable
-gh pr create --title "Make Apex Codex OS portable" --body-file PORTABILITY_REPORT.md
+git push -u origin codex/apex-os-v3-discovery
+gh pr create --title "Evolve Apex Codex OS v3 discovery and validation" --body-file PORTABILITY_REPORT.md
 ```
 
 ## Option B: Existing Private Remote
@@ -28,7 +28,7 @@ Create a private GitHub repo in the browser, then run:
 
 ```bash
 git remote add origin <PRIVATE_REPO_URL>
-git push -u origin codex/apex-os-v2-portable
+git push -u origin codex/apex-os-v3-discovery
 ```
 
 ## Verify After Push
@@ -36,8 +36,9 @@ git push -u origin codex/apex-os-v2-portable
 ```bash
 git remote -v
 git ls-remote --heads origin
-node scripts/doctor.mjs
+node scripts/doctor.mjs --ci
 node scripts/smoke.mjs
+node codex-upgrade/benchmarks/run-smoke.mjs --final
 ```
 
 Then clone into a new directory and run:
@@ -46,7 +47,7 @@ Then clone into a new directory and run:
 git clone <PRIVATE_REPO_URL> apex-codex-os
 cd apex-codex-os
 ./scripts/bootstrap.sh --check
-node scripts/doctor.mjs
+node scripts/doctor.mjs --ci
 node scripts/smoke.mjs
 ./scripts/codex-portable.sh
 ```

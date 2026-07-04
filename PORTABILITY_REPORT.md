@@ -1,21 +1,17 @@
 # Portability Report
 
-Date: 2026-06-28
+Date: 2026-07-04
 
-## What Changed From V1 To V2
+## What Changed From V2 To V3
 
-- Moved the system into an isolated Git repository.
-- Promoted the v2 mission to root `MISSION.md`.
-- Added `README.md` with clone-anywhere commands.
-- Added `.gitignore` for local runtime state, secrets, generated artifacts, and archives.
-- Added project-local `.codex/config.toml` with goals enabled, workspace-write, on-request approvals, user approval review, and network off.
-- Added `.codex-home-template/` for optional portable `CODEX_HOME` use.
-- Added bootstrap, doctor, smoke, secret-scan, clean, and portable Codex scripts.
-- Added GitHub Actions smoke CI and conditional Promptfoo eval CI.
-- Added docs for repo map, portability, security, GitHub workflow, and Windows/macOS/Linux setup.
-- Added a local `skills/apex-codex-workflow` source without installing it globally.
-- Expanded staged evals to at least 10 cases.
-- Added v2 portability findings.
+- Promoted the v3 mission to root `MISSION.md`.
+- Moved the canonical workflow skill to `.agents/skills/apex-codex-workflow/`.
+- Replaced the old live `skills/` package with pointer-only `skills/README.md`.
+- Added read-only project agents under `.codex/agents/*.toml`.
+- Added conservative `[agents]` caps to `.codex/config.toml`.
+- Updated doctor, smoke, secret-scan, and final benchmark checks for v3 discovery paths.
+- Added current behavior, operating layers, optional integrations, evals, and goal-contract docs.
+- Documented MCP, hooks, rules, plugins, Promptfoo, and permission profiles as staged rather than active.
 
 ## Clone On A New Computer
 
@@ -23,7 +19,7 @@ Date: 2026-06-28
 git clone <PRIVATE_REPO_URL> apex-codex-os
 cd apex-codex-os
 ./scripts/bootstrap.sh --check
-node scripts/doctor.mjs
+node scripts/doctor.mjs --ci
 node scripts/smoke.mjs
 ./scripts/codex-portable.sh
 ```
@@ -34,7 +30,7 @@ PowerShell:
 git clone <PRIVATE_REPO_URL> apex-codex-os
 cd apex-codex-os
 pwsh ./scripts/bootstrap.ps1 -Check
-node scripts/doctor.mjs
+node scripts/doctor.mjs --ci
 node scripts/smoke.mjs
 pwsh ./scripts/codex-portable.ps1
 ```
@@ -44,7 +40,7 @@ pwsh ./scripts/codex-portable.ps1
 - Git
 - Node.js 20+
 - npm
-- Codex CLI
+- Codex CLI for real local use
 
 ## Optional And Recommended Tools
 
@@ -58,22 +54,24 @@ Optional:
 
 - Docker
 - Promptfoo
-- GitHub MCP
+- MCP servers
+- Plugins
 
-Missing optional tools should appear as warnings, not hard failures.
+Missing optional tools should warn, not fail setup.
 
 ## Project-Local Vs Machine-Local
 
 Project-local and committed:
 
 - `AGENTS.md`
+- `.agents/skills/`
 - `.codex/config.toml`
+- `.codex/agents/`
 - `.codex-home-template/`
 - `docs/`
 - `scripts/`
 - `.github/workflows/`
 - `codex-upgrade/`
-- `skills/`
 
 Machine-local and ignored:
 
@@ -81,102 +79,86 @@ Machine-local and ignored:
 - `.cache/`
 - `.tmp/`
 - `node_modules/`
+- `.promptfoo/`
 - env files
 - auth files
 - local logs and archives
+- session/history files
 
 ## Portable CODEX_HOME
 
 `scripts/codex-portable.sh` and `scripts/codex-portable.ps1` set `CODEX_HOME` to the repo-local ignored `.codex-home/` directory, create it if needed, then launch Codex.
 
-This isolates portable local Codex state without editing global `$CODEX_HOME` or `~/.codex`.
+Shared project behavior stays in committed `.agents/skills/`, `.codex/agents/`, `.codex/config.toml`, and `AGENTS.md`. Portable home is only for machine-local state.
 
-## Optional GitHub MCP
+## Optional Integrations
 
-This repo does not add active GitHub MCP config. To use GitHub MCP, configure it at the user level or in a reviewed project-local config with least-required scopes and environment variable placeholders only.
+This repo does not activate MCP, hooks, rules, plugins, Promptfoo, or permission profiles by default.
 
-See `docs/codex/github.md` before pushing or creating PRs.
-
-## Optional Promptfoo Evals
-
-Promptfoo is staged but not installed.
-
-Files:
-
-- `codex-upgrade/evals/cases.json`
-- `codex-upgrade/evals/promptfooconfig.yaml`
-- `promptfooconfig.yaml`
-- `.github/workflows/promptfoo.yml`
-
-The CI workflow skips when `OPENAI_API_KEY` is absent. To enable:
-
-1. Review `codex-upgrade/SECURITY_REVIEW.md`.
-2. Configure the provider secret in the private GitHub repo.
-3. Run the Promptfoo workflow manually first.
-4. Record results and rollback notes.
+See `docs/codex/optional-integrations.md` for staged decisions, risks, future snippets, approval requirements, and rollback.
 
 ## Updating Later
 
 1. Pull latest private repo changes.
 2. Run `./scripts/bootstrap.sh --check`.
-3. Run `node scripts/doctor.mjs`.
+3. Run `node scripts/doctor.mjs --ci`.
 4. Run `node scripts/smoke.mjs`.
-5. Run `node scripts/secret-scan.mjs --staged` before committing.
+5. Run `node codex-upgrade/benchmarks/run-smoke.mjs --final`.
+6. Run `node scripts/secret-scan.mjs --staged` before committing.
 
 ## Known Risks
 
-- GitHub remote privacy must be verified after remote creation.
+- GitHub remote privacy must be verified before pushing.
+- Reports cannot contain their own final commit SHA without changing that SHA; final response records the exact final commit SHA.
 - CI cannot assume authenticated Codex CLI is installed, so CI doctor mode allows missing Codex with a warning.
 - Promptfoo model-scored evals require approved provider secret handling.
-- Reports cannot contain their own final commit SHA without changing that SHA; the final response records the exact final commit SHA.
+- Existing user-global MCP/tooling can still be powerful; this repo does not mutate or constrain it.
 
 ## Validation Evidence
 
-Validated from the isolated repo and from a clean local clone:
+Required validation for this v3 update:
 
 ```bash
 ./scripts/bootstrap.sh --check
-node scripts/doctor.mjs
+node scripts/doctor.mjs --ci
+node scripts/secret-scan.mjs
 node scripts/smoke.mjs
 node codex-upgrade/benchmarks/run-smoke.mjs --final
 ```
 
 Result: pass.
 
-Warnings:
+Notes:
 
-- `gh` is missing, so automatic GitHub repo creation and PR creation were not available.
-- Remote privacy cannot be proven locally until a private GitHub remote is configured.
+- Doctor passed with a warning that no Git remote is configured.
+- Smoke passed, including clean-copy portability validation from a temp copy.
 
 ## Rollback
 
-To roll back this portable layer:
+To roll back this v3 layer after commit:
 
 ```bash
-git revert <COMMIT_SHA>
+git revert <V3_COMMIT_SHA>
 ```
 
-Before commit, remove the generated portable additions:
+Before commit, restore the previous Git state for:
 
-```bash
-node scripts/clean-generated.mjs
-```
-
-Then restore or delete:
-
+- `MISSION.md`
+- `.agents/skills/`
+- `.codex/agents/`
 - `.codex/config.toml`
-- `.codex-home-template/`
-- `.github/`
 - `scripts/`
+- `docs/`
+- `codex-upgrade/`
 - `skills/`
-- new docs under `docs/codex/` and `docs/portable/`
+- reports
+
+Then rerun `node scripts/smoke.mjs`.
 
 ## Git Metadata
 
-- Branch: `codex/apex-os-v2-portable`
-- Core portable commit SHA: `a9cc3f1`
-- Metadata commit SHA: `111e03e`
-- Final commit SHA: recorded in final response after clean-clone validation evidence is committed
-- Remote URL: not configured locally
+- Current branch: `codex/apex-os-v3-discovery`
+- Final commit SHA: recorded in final response after commit
+- Remote URL: not configured locally at report update time
 - PR: not created
-- Push status: local commit only; see `PUSH_INSTRUCTIONS.md`
+- Push status: private remote required; see `PUSH_INSTRUCTIONS.md`

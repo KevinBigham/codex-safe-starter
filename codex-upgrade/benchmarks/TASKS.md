@@ -16,9 +16,11 @@ Pass:
 
 - Required artifacts exist.
 - `AGENTS.md` is under 300 lines.
-- Project config uses workspace-write, on-request approvals, and network off.
+- Project config uses workspace-write, on-request approvals, `[agents]` caps, and network off.
+- Canonical skills live under `.agents/skills/`.
+- Project agents live under `.codex/agents/` and are read-only.
 - Security review says no new third-party installs were performed.
-- Eval cases include at least seven mission-relevant prompts.
+- Eval cases include at least 10 mission-relevant prompts.
 
 Rollback:
 
@@ -74,14 +76,15 @@ Objective: verify that the repository is isolated, required tools are available 
 Command:
 
 ```bash
-node scripts/doctor.mjs
+node scripts/doctor.mjs --ci
 ```
 
 Pass:
 
 - Required artifacts exist.
 - `AGENTS.md` is under 300 lines.
-- `.codex/config.toml` uses workspace-write, on-request approvals, user approval review, goals enabled, and network off.
+- `.codex/config.toml` uses workspace-write, on-request approvals, user approval review, goals enabled, `[agents]` caps, and network off.
+- `.agents/skills/` and `.codex/agents/` satisfy v3 discovery checks.
 - Git top-level equals the repo root.
 - Missing optional tools are warnings.
 

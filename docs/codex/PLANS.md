@@ -44,7 +44,8 @@ Out of scope:
 
 | Check | Command | Expected result |
 |---|---|---|
-| Smoke | `node codex-upgrade/benchmarks/run-smoke.mjs` | Required artifacts and policy text pass. |
+| Smoke | `node scripts/smoke.mjs` | Required artifacts, canonical skills, project agents, path checks, and clean-copy portability pass. |
+| Final benchmark | `node codex-upgrade/benchmarks/run-smoke.mjs --final` | Final reports, v3 paths, and policy text pass. |
 
 ### Risks
 

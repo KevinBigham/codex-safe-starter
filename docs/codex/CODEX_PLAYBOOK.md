@@ -22,6 +22,7 @@
 | Long checklist or template | `docs/codex/*.md` |
 | Trusted repo Codex default | `.codex/config.toml` |
 | Repeated workflow with examples/scripts | `.agents/skills/<name>/SKILL.md` |
+| Read-only project specialist | `.codex/agents/*.toml` |
 | Live external tools or private systems | MCP server or connector |
 | Shared bundle of skills/MCP/hooks/assets | Plugin |
 | Noisy specialist exploration | Explicit subagent delegation |
@@ -48,6 +49,7 @@ Do not plan forever. Once the path is clear and the risk is bounded, implement t
 - Use browser or Playwright verification for frontend changes when a local app exists.
 - Use GitHub MCP for issue/PR context, not as a default write path.
 - Do not add a tool just because it is popular; add it only when it materially improves planning, search, testing, review, evals, docs, or safe automation.
+- Keep optional MCP, hooks, rules, plugins, and permission-profile changes staged in docs before activation.
 
 ## Implementation
 
@@ -95,6 +97,7 @@ Safe baseline:
 - Network off unless needed.
 - Explicit MCP/tool policy.
 - No full-access or bypass modes without explicit approval.
+- Conservative `[agents]` caps and read-only custom agents.
 
 ## Maintenance
 

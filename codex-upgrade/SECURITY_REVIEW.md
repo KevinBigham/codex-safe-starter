@@ -235,3 +235,24 @@ Before installing any staged item:
 ## Final Security Decision
 
 Use existing trusted surfaces and add only workspace-local artifacts in this mission. Stage third-party installs for later approval only after a real application repository shows a specific need.
+
+## 2026-07-04 V3 Discovery Update
+
+No new third-party artifact was installed for v3.
+
+Added repo-local discovery surfaces:
+
+- `.agents/skills/apex-codex-workflow/`: canonical repo skill.
+- `.codex/agents/*.toml`: read-only project agents.
+- `[agents] max_threads = 4` and `max_depth = 1` in project config.
+
+Staged but not activated:
+
+- repo-local MCP servers
+- hooks
+- rules
+- plugins
+- permission-profile migration
+- Promptfoo execution
+
+Security decision: keep these optional integrations documented in `docs/codex/optional-integrations.md` until Kevin approves a specific activation plan with validation and rollback.

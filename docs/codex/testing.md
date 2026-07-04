@@ -7,18 +7,14 @@ This repository is not an application repo. It has no app dev server, build, lin
 The required local verification loop is:
 
 ```bash
+./scripts/bootstrap.sh --check
 node scripts/secret-scan.mjs
-node scripts/doctor.mjs
+node scripts/doctor.mjs --ci
 node scripts/smoke.mjs
-```
-
-These scripts validate required artifacts, safe config, Git isolation, secret markers, staged eval shape, docs references, and a clean-copy portability run.
-
-For final mission completion, run:
-
-```bash
 node codex-upgrade/benchmarks/run-smoke.mjs --final
 ```
+
+These scripts validate required artifacts, canonical `.agents/skills/`, read-only `.codex/agents/`, safe config, Git isolation where applicable, secret markers, staged eval shape, docs references, and a clean-copy portability run.
 
 The legacy final mode also requires `codex-upgrade/benchmarks/SMOKE_TEST.md`, `codex-upgrade/benchmarks/RESULTS.md`, and `CODEX_STACK_REPORT.md`.
 
@@ -27,6 +23,8 @@ The legacy final mode also requires `codex-upgrade/benchmarks/SMOKE_TEST.md`, `c
 Run the smoke test before calling work done when changing:
 
 - `AGENTS.md`
+- `.agents/skills/*`
+- `.codex/agents/*`
 - `.codex/config.toml`
 - `docs/codex/*.md`
 - `codex-upgrade/findings/*.md`

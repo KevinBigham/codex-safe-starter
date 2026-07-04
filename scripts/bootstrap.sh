@@ -67,6 +67,6 @@ fi
 
 echo
 echo "Next:"
-echo "  node scripts/doctor.mjs"
+echo "  node scripts/doctor.mjs --ci"
 echo "  node scripts/smoke.mjs"
 echo "  ./scripts/codex-portable.sh"

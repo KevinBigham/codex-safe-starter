@@ -18,5 +18,9 @@ network_access = false
 inherit = "core"
 ignore_default_excludes = false
 
+[agents]
+max_threads = 4
+max_depth = 1
+
 # Keep MCP surface inherited from the user's approved global config.
 # Do not add repo-local MCP servers without security review and approval.

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Apex Codex Workflow"
+  short_description: "Plan, validate, and report Apex Codex OS repo-local changes."
+  default_prompt: "Use the Apex Codex workflow for this repo-local change."
+
+policy:
+  allow_implicit_invocation: true

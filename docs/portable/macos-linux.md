@@ -22,7 +22,7 @@ Recommended tools:
 ## Validate
 
 ```bash
-node scripts/doctor.mjs
+node scripts/doctor.mjs --ci
 node scripts/smoke.mjs
 ```
 

@@ -4,10 +4,10 @@ Captured: 2026-06-28
 
 ## Scope
 
-- Repository: Apex Codex OS v2
+- Repository: Apex Codex OS v3
 - Intended repo root: `<REPO_ROOT>`
 - Mission file: `MISSION.md`
-- This v2 repo is designed to be its own isolated Git repository, not a subfolder staged from a broad parent directory.
+- This v3 repo is designed to be its own isolated Git repository, not a subfolder staged from a broad parent directory.
 
 ## Host And Shell
 
@@ -36,9 +36,11 @@ Optional:
 
 - `AGENTS.md`: repo-level durable instructions.
 - `.codex/config.toml`: project-local Codex defaults only.
+- `.codex/agents/`: project-scoped read-only agents.
+- `.agents/skills/apex-codex-workflow/`: canonical repo-scoped skill source.
 - `.codex/README.md`: rules for project-local config.
 - `.codex-home-template/`: portable local Codex home template.
-- `skills/apex-codex-workflow/`: local skill source, not globally installed.
+- `skills/README.md`: pointer only; no duplicate live skill.
 
 ## Global Codex Surfaces
 
@@ -73,6 +75,7 @@ The returned path must equal the current repo root. If it points at a parent fol
 ```bash
 ./scripts/bootstrap.sh --check
 node scripts/doctor.mjs
+node scripts/doctor.mjs --ci
 node scripts/smoke.mjs
 node scripts/secret-scan.mjs
 node codex-upgrade/benchmarks/run-smoke.mjs --final

@@ -2,18 +2,20 @@
 
 ## Project Purpose
 
-This repository is Apex Codex OS: a portable, Git-backed operating layer for safer Codex work. It packages guidance, project-local config, setup checks, smoke validation, staged evals, portable `CODEX_HOME` templates, and reporting without mutating global Codex state.
+This repository is Apex Codex OS: a portable, Git-backed operating layer for safer Codex work. V3 packages canonical repo skills, project-scoped read-only agents, project-local config, setup checks, smoke validation, staged evals, portable `CODEX_HOME` templates, and reporting without mutating global Codex state.
 
 ## Repo Map
 
 - `MISSION.md`: source mission; read before changing the stack.
 - `README.md`: clone-anywhere quickstart.
 - `scripts/`: bootstrap, doctor, smoke, secret scan, clean, and portable Codex launchers.
+- `.agents/skills/`: canonical repo-scoped Codex skills. Do not leave duplicate live `SKILL.md` files under `skills/`.
+- `.codex/agents/*.toml`: project-scoped read-only explorer/reviewer agents.
 - `.codex-home-template/`: optional portable `CODEX_HOME` starter copied into ignored `.codex-home/`.
 - `.github/workflows/`: smoke CI and optional Promptfoo eval CI.
 - `codex-upgrade/`: baseline, findings, security review, evals, benchmarks, and proposed config/global artifacts.
 - `docs/codex/`: durable planning, playbook, review, and testing guidance.
-- `.codex/config.toml`: project-local Codex defaults only. Do not add auth, provider, telemetry, notification, global profile, or secret settings here.
+- `.codex/config.toml`: project-local Codex defaults only. Do not add auth, provider, telemetry, notification, global profile, active MCP, active hook, active plugin, or secret settings here.
 
 Do not casually touch files outside this repository. All Git operations must run from the isolated repo root.
 
@@ -24,6 +26,7 @@ Do not casually touch files outside this repository. All Git operations must run
 - Build: none.
 - Bootstrap check: `./scripts/bootstrap.sh --check`
 - Doctor: `node scripts/doctor.mjs`
+- CI doctor: `node scripts/doctor.mjs --ci`
 - Smoke test: `node scripts/smoke.mjs`
 - Secret scan: `node scripts/secret-scan.mjs`
 - Legacy final smoke: `node codex-upgrade/benchmarks/run-smoke.mjs --final`
@@ -85,22 +88,24 @@ Use `docs/codex/code_review.md` for the full checklist.
 - Use existing OpenAI Docs MCP for OpenAI/Codex facts and Context7 for fast-moving library docs.
 - Use GitHub MCP only when GitHub context is necessary; avoid write actions unless the user explicitly asks.
 - Use subagents only when explicitly delegated or when the user asks for parallel specialist work.
-- Add hooks, MCP servers, plugins, skills, or global tools only after security review and approval.
+- Prefer the read-only project agents in `.codex/agents/` for exploration/review when subagents are explicitly useful.
+- Add active hooks, MCP servers, plugins, rules, permission profiles, skills outside `.agents/skills/`, or global tools only after security review and approval.
 
 ## Git Rules
 
 - Confirm the repo root before staging: `git rev-parse --show-toplevel`.
-- Run `node scripts/secret-scan.mjs`, `node scripts/doctor.mjs`, and `node scripts/smoke.mjs` before committing.
-- Stage only intended Apex Codex OS files.
+- Run `node scripts/secret-scan.mjs`, `node scripts/doctor.mjs --ci`, `node scripts/smoke.mjs`, and `node codex-upgrade/benchmarks/run-smoke.mjs --final` before committing.
+- Stage only intended Apex Codex OS files, including `.agents/skills/` and `.codex/agents/` when they changed.
 - Push only to a private configured remote or write `PUSH_INSTRUCTIONS.md` if a private remote cannot be used.
 
 ## Done When
 
 - Required artifacts exist and match the mission.
+- Canonical skills live under `.agents/skills/`; project agents live under `.codex/agents/` and remain read-only.
 - Commands in this file and `docs/codex/testing.md` are current.
 - Verification ran or the exact reason it could not run is recorded.
 - Final completion uses `node scripts/smoke.mjs` and `node codex-upgrade/benchmarks/run-smoke.mjs --final`.
-- Security and rollback notes are present for config, dependency, install, hook, MCP, or automation changes.
+- Security and rollback notes are present for config, dependency, install, hook, MCP, rule, plugin, agent, skill, or automation changes.
 - Final response names changed files, verification, skipped items, risks, and next best move.
 
 ## Stop And Ask

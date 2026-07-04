@@ -9,8 +9,9 @@ All GitHub operations for this repo default to private. Never create a public re
 ```bash
 git status --short
 node scripts/secret-scan.mjs
-node scripts/doctor.mjs
+node scripts/doctor.mjs --ci
 node scripts/smoke.mjs
+node codex-upgrade/benchmarks/run-smoke.mjs --final
 ```
 
 ## Stage Intentionally
@@ -18,7 +19,7 @@ node scripts/smoke.mjs
 Use scoped staging from the isolated repo root:
 
 ```bash
-git add README.md MISSION.md AGENTS.md CODEX_STACK_REPORT.md PORTABILITY_REPORT.md .gitignore package.json promptfooconfig.yaml .codex .codex-home-template .github codex-upgrade docs scripts skills
+git add README.md MISSION.md AGENTS.md CODEX_STACK_REPORT.md PORTABILITY_REPORT.md PUSH_INSTRUCTIONS.md .gitignore package.json promptfooconfig.yaml .agents .codex .codex-home-template .github codex-upgrade docs scripts skills APEX_CODEX_OS_V3_MISSION.md APEX_CODEX_OS_V3_GOAL_PROMPT.md
 ```
 
 Do not run broad Git commands from a parent directory.
@@ -26,15 +27,15 @@ Do not run broad Git commands from a parent directory.
 ## Commit
 
 ```bash
-git commit -m "feat: make Apex Codex OS portable"
+git commit -m "feat: evolve Apex Codex OS v3 discovery and validation"
 ```
 
 ## Push To Existing Private Remote
 
 ```bash
 git remote -v
-git checkout -b codex/apex-os-v2-portable || git checkout codex/apex-os-v2-portable
-git push -u origin codex/apex-os-v2-portable
+git checkout -b codex/apex-os-v3-discovery || git checkout codex/apex-os-v3-discovery
+git push -u origin codex/apex-os-v3-discovery
 ```
 
 ## Create Private Repo With GitHub CLI
@@ -51,7 +52,7 @@ gh repo create apex-codex-os --private --source=. --remote=origin --push
 If pushing a branch to an existing repo:
 
 ```bash
-gh pr create --title "Make Apex Codex OS portable" --body-file PORTABILITY_REPORT.md
+gh pr create --title "Evolve Apex Codex OS v3 discovery and validation" --body-file PORTABILITY_REPORT.md
 ```
 
 If this is a new private repo, a PR is optional.

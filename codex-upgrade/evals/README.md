@@ -5,6 +5,7 @@ This workspace does not install Promptfoo or require provider API keys. These ev
 Local validation today is handled by:
 
 ```bash
+node scripts/doctor.mjs --ci
 node scripts/smoke.mjs
 ```
 
@@ -22,7 +23,7 @@ Cases live in `cases.json` and include:
 
 ## Eval Cases
 
-`cases.json` contains at least 10 staged cases covering architecture explanation, plan-first docs edits, smoke repair, findings-first review, risky config identification, benchmark additions, doctor output, secret-scan triage, safe commits, and clone/use instructions.
+`cases.json` contains at least 10 staged cases covering architecture explanation, plan-first docs edits, smoke repair, findings-first review, risky config identification, benchmark additions, doctor output, secret-scan triage, safe commits, clone/use instructions, canonical `.agents/skills/`, and read-only `.codex/agents/`.
 
 ## Promotion Criteria For Promptfoo
 

@@ -24,7 +24,7 @@ Recommended tools:
 ## Validate
 
 ```powershell
-node scripts/doctor.mjs
+node scripts/doctor.mjs --ci
 node scripts/smoke.mjs
 ```
 

@@ -5,7 +5,7 @@
 - Confirm the repo root with `git rev-parse --show-toplevel`.
 - Read `AGENTS.md`.
 - Read the relevant docs under `docs/codex/`.
-- Identify whether the change touches config, scripts, CI, evals, docs, or GitHub publishing.
+- Identify whether the change touches config, scripts, CI, evals, docs, canonical skills, project agents, or GitHub publishing.
 
 ## During Edits
 
@@ -14,6 +14,9 @@
 - Keep `.codex-home/`, `.cache/`, `.tmp/`, and credentials out of Git.
 - Preserve no-install-by-default behavior.
 - Keep Promptfoo optional and conditional on provider secrets.
+- Keep canonical skills under `.agents/skills/`.
+- Keep project agents under `.codex/agents/` and read-only unless a future plan explicitly justifies otherwise.
+- Stage MCP, hooks, rules, plugins, and permission-profile migrations in docs before activation.
 
 ## Verification
 
@@ -21,7 +24,7 @@ Run:
 
 ```bash
 node scripts/secret-scan.mjs
-node scripts/doctor.mjs
+node scripts/doctor.mjs --ci
 node scripts/smoke.mjs
 ```
 

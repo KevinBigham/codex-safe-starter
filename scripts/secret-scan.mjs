@@ -31,7 +31,9 @@ const patterns = [
   { name: "GitHub gho token", regex: /\bgho_[A-Za-z0-9_]{16,}/ },
   { name: "npm token", regex: /\bnpm_[A-Za-z0-9_]{16,}/ },
   { name: "OpenSSH private key", regex: /BEGIN OPENSSH PRIVATE KEY/ },
-  { name: "RSA private key", regex: /BEGIN RSA PRIVATE KEY/ }
+  { name: "RSA private key", regex: /BEGIN RSA PRIVATE KEY/ },
+  { name: "unsafe CODEX_HOME assignment", regex: /(?:^|\s)(?:export\s+)?CODEX_HOME\s*=\s*["']?(?:\/|~)/ },
+  { name: "unsafe PowerShell CODEX_HOME assignment", regex: /\$env:CODEX_HOME\s*=\s*["']?(?:\/|~)/ }
 ];
 
 function listFiles(dir) {
@@ -71,8 +73,12 @@ const legacyBundleName = ["Apex", "Codex", "Mission", "Bundle"].join("_");
 
 for (const rel of files) {
   const base = path.basename(rel);
+  if (rel === ".codex-home" || rel.startsWith(".codex-home/")) failures.push(`${rel}: committed portable CODEX_HOME state`);
+  if (rel === ".cache" || rel.startsWith(".cache/")) failures.push(`${rel}: committed cache state`);
+  if (rel === ".tmp" || rel.startsWith(".tmp/")) failures.push(`${rel}: committed temp state`);
   if (base === ".env" || base.startsWith(".env.")) failures.push(`${rel}: env file path`);
   if (base === "auth.json") failures.push(`${rel}: auth.json path`);
+  if (base === "codex-tui.log" || base === "history.jsonl" || rel.startsWith("sessions/")) failures.push(`${rel}: Codex session/log path`);
   if (pathCheck && !allowedPathFiles.has(rel)) {
     const text = isText(rel) && fs.existsSync(path.join(root, rel)) ? fs.readFileSync(path.join(root, rel), "utf8") : "";
     if ((localHome && text.includes(localHome)) || text.includes(legacyBundleName)) {
