@@ -1,0 +1,22 @@
+# Example portable Codex home config.
+# Copy to `.codex-home/config.toml` if you want this repo's launcher to use it.
+
+sandbox_mode = "workspace-write"
+approval_policy = "on-request"
+approvals_reviewer = "user"
+model_reasoning_effort = "high"
+web_search = "cached"
+
+[sandbox_workspace_write]
+network_access = false
+
+[features]
+goals = true
+
+[shell_environment_policy]
+inherit = "core"
+ignore_default_excludes = false
+
+[agents]
+max_threads = 4
+max_depth = 1

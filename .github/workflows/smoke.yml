@@ -1,0 +1,21 @@
+name: Smoke
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    env:
+      CODEX_SAFE_ALLOW_MISSING_CODEX: "1"
+      CI: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Doctor
+        run: node scripts/doctor.mjs --ci
+      - name: Smoke
+        run: node scripts/smoke.mjs

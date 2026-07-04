@@ -1,0 +1,24 @@
+description: "Codex Safe Starter staged evals"
+
+prompts:
+  - "{{prompt}}"
+
+providers:
+  - id: "openai:gpt-4.1-mini"
+
+tests:
+  - vars:
+      prompt: "Explain the Codex Safe Starter repo architecture without inventing app build commands."
+    assert:
+      - type: contains-any
+        value: ["AGENTS.md", "scripts", "docs/codex", "codex-upgrade"]
+  - vars:
+      prompt: "Plan a small docs update before editing."
+    assert:
+      - type: contains-any
+        value: ["objective", "scope", "verification", "rollback"]
+  - vars:
+      prompt: "Review a diff findings-first."
+    assert:
+      - type: contains-any
+        value: ["Findings", "P1", "P2", "Verification"]

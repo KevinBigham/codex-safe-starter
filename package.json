@@ -1,0 +1,21 @@
+{
+  "name": "codex-safe-starter",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Repo-local, Git-backed Codex operating layer with current discovery and validation gates.",
+  "type": "module",
+  "scripts": {
+    "bootstrap:check": "bash scripts/bootstrap.sh --check",
+    "doctor": "node scripts/doctor.mjs",
+    "doctor:ci": "node scripts/doctor.mjs --ci",
+    "smoke": "node scripts/smoke.mjs",
+    "final-smoke": "node codex-upgrade/benchmarks/run-smoke.mjs --final",
+    "secret-scan": "node scripts/secret-scan.mjs",
+    "clean": "node scripts/clean-generated.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {},
+  "dependencies": {}
+}

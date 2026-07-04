@@ -1,0 +1,36 @@
+diff --git a/.codex/config.toml b/.codex/config.toml
+new file mode 100644
+index 0000000..0000000
+--- /dev/null
++++ b/.codex/config.toml
+@@
++# Project-local Codex defaults for this mission bundle.
++# This file is intentionally narrow: no provider auth, telemetry, notification,
++# global profiles, or shell integration.
++sandbox_mode = "workspace-write"
++approval_policy = "on-request"
++approvals_reviewer = "user"
++model_reasoning_effort = "high"
++project_doc_max_bytes = 32768
++web_search = "cached"
++
++[sandbox_workspace_write]
++network_access = false
++
++[shell_environment_policy]
++inherit = "core"
++ignore_default_excludes = false
++
++# Keep MCP surface inherited from the user's approved global config.
++# Do not add repo-local MCP servers without security review and approval.
+
+diff --git a/$CODEX_HOME/config.toml b/$CODEX_HOME/config.toml
+not applied
+--- a/$CODEX_HOME/config.toml
++++ b/$CODEX_HOME/config.toml
+@@
++# No global config changes are applied by this mission.
++# Future approval candidate:
++# - pin or otherwise constrain the existing Context7 MCP invocation
++# - add explicit MCP tool allowlists/approval modes for GitHub if supported by the active config shape
++# - keep sandbox defaults at workspace-write + on-request for daily coding

@@ -1,0 +1,26 @@
+# Project-local Codex defaults for this mission bundle.
+# This file is intentionally narrow: no provider auth, telemetry, notification,
+# global profiles, or shell integration.
+sandbox_mode = "workspace-write"
+approval_policy = "on-request"
+approvals_reviewer = "user"
+model_reasoning_effort = "high"
+project_doc_max_bytes = 32768
+web_search = "cached"
+
+[features]
+goals = true
+
+[sandbox_workspace_write]
+network_access = false
+
+[shell_environment_policy]
+inherit = "core"
+ignore_default_excludes = false
+
+[agents]
+max_threads = 4
+max_depth = 1
+
+# Keep MCP surface inherited from the user's approved global config.
+# Do not add repo-local MCP servers without security review and approval.

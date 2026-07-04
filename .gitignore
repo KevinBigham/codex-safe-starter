@@ -1,0 +1,38 @@
+# Local runtime state
+.codex-home/
+.cache/
+.tmp/
+node_modules/
+
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+auth.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Generated archives and logs
+*.zip
+*.tar
+*.tar.gz
+*.log
+codex-tui.log
+history.jsonl
+sessions/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Promptfoo/local eval output
+.promptfoo/
+promptfoo-results.json
+promptfoo-results.jsonl
