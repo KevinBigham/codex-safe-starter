@@ -11,6 +11,8 @@
     "smoke": "node scripts/smoke.mjs",
     "final-smoke": "node codex-upgrade/benchmarks/run-smoke.mjs --final",
     "secret-scan": "node scripts/secret-scan.mjs",
+    "journey:bundle": "node scripts/journey-bundle.mjs",
+    "journey:check": "node scripts/journey-bundle.mjs --check",
     "clean": "node scripts/clean-generated.mjs"
   },
   "engines": {

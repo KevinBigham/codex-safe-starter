@@ -159,6 +159,7 @@ if (Array.isArray(cases) && cases.length < 10) failures.push(`expected at least 
 
 for (const rel of [
   "README.md",
+  "kit.md",
   "AGENTS.md",
   ".agents/skills/codex-safe-workflow/SKILL.md",
   ".codex/agents/repo_explorer.toml",
@@ -176,6 +177,7 @@ for (const rel of [
   "docs/codex/portability.md",
   "docs/codex/security.md",
   "docs/codex/github.md",
+  "docs/public/journey-readme.md",
   "PORTABILITY_REPORT.md",
   "CODEX_STACK_REPORT.md"
 ]) {
@@ -189,6 +191,11 @@ requireIncludes(".codex/config.toml", "[agents]");
 requireIncludes(".codex/config.toml", "max_threads = 4");
 requireIncludes(".codex/config.toml", "max_depth = 1");
 requireIncludes(".codex/README.md", ".codex/agents/");
+requireIncludes("kit.md", "schema: kit/1.0");
+
+const journeyBundle = run("journey bundle", process.execPath, ["scripts/journey-bundle.mjs", "--check"], { capture: true });
+if (journeyBundle.stdout) process.stdout.write(journeyBundle.stdout);
+if (journeyBundle.stderr) process.stderr.write(journeyBundle.stderr);
 
 run("secret scan", process.execPath, ["scripts/secret-scan.mjs"]);
 run("portable path check", process.execPath, ["scripts/secret-scan.mjs", "--path-check"]);

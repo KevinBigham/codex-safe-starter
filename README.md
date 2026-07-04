@@ -74,3 +74,14 @@ node codex-upgrade/benchmarks/run-smoke.mjs --final
 ## Optional Integrations
 
 MCP, hooks, rules, plugins, permission profiles, and Promptfoo are documented as staged surfaces in `docs/codex/optional-integrations.md`. Activate them only after review, approval, and rollback planning.
+
+## Journey Kit
+
+This template includes `kit.md` and a dependency-free Journey bundle helper:
+
+```bash
+node scripts/journey-bundle.mjs --check
+node scripts/journey-bundle.mjs --request --out .tmp/journey-import.json
+```
+
+The helper only prepares the publish payload. Publishing to Journey requires an existing Journey account API key with `kits:write` scope and a verified email; do not create a new Journey identity just to publish this kit.

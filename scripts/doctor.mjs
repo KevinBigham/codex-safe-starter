@@ -34,6 +34,7 @@ function git(args) {
 
 const requiredFiles = [
   "README.md",
+  "kit.md",
   "MISSION.md",
   "AGENTS.md",
   "CODEX_STACK_REPORT.md",
@@ -75,8 +76,10 @@ const requiredFiles = [
   "scripts/codex-portable.ps1",
   "scripts/doctor.mjs",
   "scripts/smoke.mjs",
+  "scripts/journey-bundle.mjs",
   "scripts/secret-scan.mjs",
   "scripts/clean-generated.mjs",
+  "docs/public/journey-readme.md",
   ".agents/skills/codex-safe-workflow/SKILL.md",
   ".agents/skills/codex-safe-workflow/references/workflow-checklist.md",
   "skills/README.md"
