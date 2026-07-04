@@ -108,7 +108,6 @@ See `docs/codex/optional-integrations.md` for staged decisions, risks, future sn
 
 ## Known Risks
 
-- GitHub remote privacy must be verified before pushing.
 - Reports cannot contain their own final commit SHA without changing that SHA; final response records the exact final commit SHA.
 - CI cannot assume authenticated Codex CLI is installed, so CI doctor mode allows missing Codex with a warning.
 - Promptfoo model-scored evals require approved provider secret handling.
@@ -158,7 +157,9 @@ Then rerun `node scripts/smoke.mjs`.
 ## Git Metadata
 
 - Current branch: `codex/apex-os-v3-discovery`
-- Final commit SHA: recorded in final response after commit
-- Remote URL: not configured locally at report update time
+- Initial v3 commit SHA: `8e767316029b04e56dca919033d9d31f369a2bba`
+- Final commit SHA: recorded in final response after this report update
+- Remote URL: `https://github.com/KevinBigham/apex-codex-os.git`
+- Remote visibility: private, verified with GitHub CLI
 - PR: not created
-- Push status: private remote required; see `PUSH_INSTRUCTIONS.md`
+- Push status: pushed to `origin/codex/apex-os-v3-discovery`

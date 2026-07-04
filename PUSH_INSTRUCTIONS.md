@@ -1,6 +1,18 @@
 # Push Instructions
 
-Push is not completed automatically when this repo has no configured private remote, `gh` is unavailable or unauthenticated, or remote privacy cannot be proven locally.
+This repo has been pushed to the private GitHub repository:
+
+```text
+https://github.com/KevinBigham/apex-codex-os
+```
+
+Current pushed branch:
+
+```text
+codex/apex-os-v3-discovery
+```
+
+Keep the instructions below for future recovery or repushes.
 
 Do not create a public repository for this project.
 

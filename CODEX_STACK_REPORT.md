@@ -113,15 +113,17 @@ node scripts/smoke.mjs
 ## Git Commit And Push Result
 
 - Branch: `codex/apex-os-v3-discovery`.
-- Commit SHA: recorded in final response after commit.
-- Remote: not configured locally at report update time.
+- Initial v3 commit SHA: `8e767316029b04e56dca919033d9d31f369a2bba`.
+- Latest commit SHA: recorded in final response after this report update.
+- Remote: `https://github.com/KevinBigham/apex-codex-os.git`.
+- Remote visibility: private, verified with GitHub CLI.
 - PR: not created.
-- Push status: private remote required; see `PUSH_INSTRUCTIONS.md`.
+- Push status: pushed to `origin/codex/apex-os-v3-discovery`.
 
 ## Risks
 
 - Reports cannot contain their own final commit SHA without changing that SHA; final response records the exact commit.
-- Remote privacy cannot be proven locally without a configured remote or authenticated GitHub CLI.
+- Remote privacy was verified after private repo creation with GitHub CLI.
 - Promptfoo and plugin paths remain staged and need separate approval before activation.
 - User-global MCP/tools can still exist outside this repo; v3 does not mutate or constrain them.
 
@@ -139,4 +141,4 @@ No global rollback is required because no global files or tools were changed.
 
 ## Next Recommended Step
 
-After a private push, clone the private remote into a separate directory and run the portable command sequence from `README.md`.
+Clone the private remote into a separate directory and run the portable command sequence from `README.md`.
