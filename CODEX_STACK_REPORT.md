@@ -28,6 +28,17 @@ No third-party packages, global tools, active MCP servers, active plugins, activ
 - `docs/codex/`
 - `scripts/`
 - `.github/workflows/`
+- `.github/ISSUE_TEMPLATE/`
+- `.github/pull_request_template.md`
+- `kit.md`
+
+## Public Readiness Additions
+
+- README first-screen positioning, safety promise, quickstart, and validation snapshot.
+- Public launch copy in `docs/public/launch-kit.md`.
+- GitHub issue templates for fit checks, safety reviews, and improvements.
+- Pull request template with safety and validation prompts.
+- Journey package metadata via `kit.md` and `scripts/journey-bundle.mjs`.
 
 ## Staged, Not Active
 
@@ -55,6 +66,7 @@ node scripts/doctor.mjs --ci
 node scripts/secret-scan.mjs
 node scripts/smoke.mjs
 node codex-upgrade/benchmarks/run-smoke.mjs --final
+node scripts/journey-bundle.mjs --check
 ```
 
 Results are recorded in `codex-upgrade/benchmarks/RESULTS.md`.

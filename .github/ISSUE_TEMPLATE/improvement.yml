@@ -1,0 +1,23 @@
+name: Improvement
+description: Suggest a small improvement to docs, scripts, validation, or public usability.
+title: "[Improve]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: change
+    attributes:
+      label: What should improve?
+      description: Keep it scoped if possible.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why does this help?
+    validations:
+      required: true
+  - type: textarea
+    id: validation
+    attributes:
+      label: How should it be checked?
+      description: Mention a command or manual check if you know one.

@@ -1,0 +1,31 @@
+name: Safety review
+description: Flag a possible safety, config, secret, or global-mutation risk.
+title: "[Safety]: "
+labels: ["safety"]
+body:
+  - type: textarea
+    id: risk
+    attributes:
+      label: What looks risky?
+      description: Include the file, command, or behavior if you can.
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Secrets or credentials
+        - Global config or shell profile mutation
+        - MCP, hooks, rules, or plugins
+        - Permissions or sandboxing
+        - Network or external service behavior
+        - Documentation mismatch
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: suggested-fix
+    attributes:
+      label: Suggested fix
+      description: Optional, but helpful.

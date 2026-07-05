@@ -3,7 +3,7 @@
 ## Clone
 
 ```bash
-git clone <REPO_URL> codex-safe-starter
+git clone https://github.com/KevinBigham/codex-safe-starter.git codex-safe-starter
 cd codex-safe-starter
 ```
 
@@ -13,6 +13,14 @@ cd codex-safe-starter
 ./scripts/bootstrap.sh --check
 node scripts/doctor.mjs --ci
 node scripts/smoke.mjs
+```
+
+Expected result:
+
+```text
+doctor passed.
+secret scan passed.
+smoke passed.
 ```
 
 ## Use Portable Codex Home

@@ -14,3 +14,9 @@ Codex Safe Starter takes the slower, safer path:
 - staged optional integrations
 
 It is meant to be easy to inspect, copy, and roll back.
+
+## The Bet
+
+The useful future is not every repo getting a huge hidden agent framework. It is repos carrying just enough operating context that an AI coding assistant can be helpful, cautious, and verifiable from the first turn.
+
+This template tries to make that baseline boring in the best way: clone, inspect, validate, adapt.

@@ -25,3 +25,7 @@ This template provides one operating workflow skill and leaves extra skills as a
 Tools like Promptfoo are better for full model-scored eval suites.
 
 This template keeps no-key validation as the default and stages Promptfoo for later approval.
+
+## Best Fit
+
+Codex Safe Starter is the base layer before bigger choices. It helps a maintainer decide what to trust, what to stage, and what to validate before adding more powerful automation.

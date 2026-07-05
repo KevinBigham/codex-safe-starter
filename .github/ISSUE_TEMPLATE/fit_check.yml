@@ -1,0 +1,29 @@
+name: Fit check
+description: Ask whether Codex Safe Starter fits your repo or workflow.
+title: "[Fit]: "
+labels: ["question"]
+body:
+  - type: textarea
+    id: setup
+    attributes:
+      label: Your setup
+      description: What kind of repo or Codex workflow are you considering this for?
+      placeholder: "Example: private app repo, solo project, team template, public starter..."
+    validations:
+      required: true
+  - type: checkboxes
+    id: goals
+    attributes:
+      label: What do you want from the starter?
+      options:
+        - label: Repo-local AGENTS.md guidance
+        - label: Repo-scoped skills
+        - label: Read-only project agents
+        - label: Portable CODEX_HOME template
+        - label: No-key validation
+        - label: Staged MCP/hooks/plugins/evals
+  - type: textarea
+    id: concern
+    attributes:
+      label: Main concern
+      description: What are you unsure about?
