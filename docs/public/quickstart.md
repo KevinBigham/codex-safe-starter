@@ -11,15 +11,18 @@ cd codex-safe-starter
 
 ```bash
 ./scripts/bootstrap.sh --check
-node scripts/doctor.mjs --ci
+node scripts/selftest.mjs
 node scripts/smoke.mjs
 ```
 
 Expected result:
 
 ```text
-doctor passed.
+Final smoke test passed.
+journey bundle passed: 89 source files, codex-safe-starter@1.1.0
 secret scan passed.
+path check passed.
+clean-copy portability passed.
 smoke passed.
 ```
 
@@ -30,6 +33,8 @@ smoke passed.
 ```
 
 This sets `CODEX_HOME` to ignored `.codex-home/` for this repo only.
+
+Codex will ask whether to trust the folder. Say yes only after you inspect the repo. Project-level `.codex/config.toml`, skills, and agents are ignored until the repo is trusted.
 
 ## Inspect The Operating Layer
 

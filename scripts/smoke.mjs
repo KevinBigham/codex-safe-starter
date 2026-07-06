@@ -74,7 +74,7 @@ function validateCurrentDiscovery() {
 
 if (exists("codex-upgrade/benchmarks/run-smoke.mjs")) {
   run("legacy benchmark smoke", process.execPath, ["codex-upgrade/benchmarks/run-smoke.mjs", "--final"], {
-    env: { APEX_RUN_SMOKE_SKIP_DELEGATE: "1" }
+    env: { CODEX_SAFE_RUN_SMOKE_SKIP_DELEGATE: "1" }
   });
 }
 
@@ -139,9 +139,14 @@ if (!noCleanCopy && !child) {
     copyCleanRepo(root, copyRoot);
     const result = run("clean-copy smoke", process.execPath, ["scripts/smoke.mjs", "--no-clean-copy"], {
       cwd: copyRoot,
-      env: { CODEX_SAFE_SMOKE_CHILD: "1", CODEX_SAFE_ALLOW_MISSING_CODEX: "1" }
+      env: { CODEX_SAFE_SMOKE_CHILD: "1", CODEX_SAFE_ALLOW_MISSING_CODEX: "1" },
+      capture: true
     });
     if (result.status === 0) console.log("clean-copy portability passed.");
+    else {
+      if (result.stdout) process.stdout.write(result.stdout);
+      if (result.stderr) process.stderr.write(result.stderr);
+    }
   } catch (error) {
     failures.push(`clean-copy portability failed: ${error.message}`);
   } finally {

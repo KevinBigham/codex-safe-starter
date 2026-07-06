@@ -6,7 +6,10 @@ on:
 
 jobs:
   smoke:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     env:
       CODEX_SAFE_ALLOW_MISSING_CODEX: "1"
       CI: "true"

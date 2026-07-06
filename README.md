@@ -1,5 +1,7 @@
 # Codex Safe Starter
 
+![Smoke](https://github.com/KevinBigham/codex-safe-starter/actions/workflows/smoke.yml/badge.svg) ![License: MIT](https://img.shields.io/badge/license-MIT-green) ![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)
+
 A safe starter template for Codex repos: repo-local guidance, one focused skill, read-only project agents, conservative config, portable home templates, and no-key validation.
 
 Use it when you want Codex to understand how to work in a repo without giving it surprise global power.
@@ -13,6 +15,17 @@ Codex gets better when a repository gives it durable operating rules, reusable s
 The risky version of that idea edits global config, shell profiles, hooks, MCP servers, plugins, auth files, or permission defaults before you understand the blast radius.
 
 Codex Safe Starter keeps the useful parts repo-local and reviewable.
+
+## Before / After
+
+| | Fresh repo | With Codex Safe Starter |
+| --- | --- | --- |
+| Operating rules | None; Codex improvises | `AGENTS.md` working agreement |
+| Project config | Whatever your global config says | Network off, on-request approvals, agent caps |
+| Review help | Ad hoc | Six read-only explorer/reviewer agents |
+| Secrets | Hope | Pattern + path scanner, staged-commit mode |
+| Validation | None | `doctor` / `smoke` / `selftest`, no API keys |
+| Blast radius | Global machine state | This folder, revert with `git revert` |
 
 ## Public Safety Promise
 
@@ -29,45 +42,81 @@ This template does not:
 
 Optional integrations are documented as staged surfaces, not silently activated.
 
+## What Is Enforced vs. What Is Guidance
+
+- **Enforced by Codex** (once you trust the repo): `.codex/config.toml` — workspace-write sandbox, network off, on-request approvals, subagent caps.
+- **Strong guidance, not a sandbox**: `AGENTS.md`, the skill, and agent instructions steer the model; they are not OS-level enforcement.
+- **Deterministic**: the scripts. `doctor`, `smoke`, `secret-scan`, and `selftest` check files and exit codes — no model, no keys, no judgment calls.
+
+If a tool tells you prompt files alone make an agent "safe," be skeptical. This template is honest about which layer does what.
+
+## Verify It Yourself
+
+Every promise maps to something you can check in under a minute:
+
+- No dependencies → `package.json` (`"dependencies": {}`), no install step anywhere.
+- Network off, no bypass modes → `.codex/config.toml` plus forbidden-marker checks in `scripts/doctor.mjs`.
+- Read-only agents → `sandbox_mode = "read-only"` enforced by doctor, covered by `scripts/selftest.mjs`.
+- No secrets → `node scripts/secret-scan.mjs` over the whole tree.
+- The validators themselves are tested → `node scripts/selftest.mjs` (temp-dir fixtures, ~0.4s).
+
+Total: roughly 1,400 lines of plain Node you can read in one sitting.
+
 ## Quickstart
 
-Create a new repo from the template on GitHub, or clone it directly:
+Use "Use this template" on GitHub, or clone directly:
 
 ```bash
-git clone https://github.com/KevinBigham/codex-safe-starter.git codex-safe-starter
-cd codex-safe-starter
-./scripts/bootstrap.sh --check
-node scripts/selftest.mjs
-node scripts/doctor.mjs --ci
-node scripts/secret-scan.mjs
-node scripts/smoke.mjs
-./scripts/codex-portable.sh
+git clone https://github.com/KevinBigham/codex-safe-starter.git my-repo
+cd my-repo
+node scripts/smoke.mjs      # runs secret scan, config checks, clean-copy validation
+./scripts/codex-portable.sh # launch Codex with a repo-local, ignored CODEX_HOME
 ```
 
 Windows PowerShell:
 
 ```powershell
-git clone https://github.com/KevinBigham/codex-safe-starter.git codex-safe-starter
-cd codex-safe-starter
-pwsh ./scripts/bootstrap.ps1 -Check
-node scripts/doctor.mjs --ci
-node scripts/selftest.mjs
-node scripts/secret-scan.mjs
-node scripts/smoke.mjs
+git clone https://github.com/KevinBigham/codex-safe-starter.git my-repo
+cd my-repo
+node scripts/smoke.mjs       # runs secret scan, config checks, clean-copy validation
 pwsh ./scripts/codex-portable.ps1
 ```
+
+Full validation (what CI runs, plus local tool checks):
+
+```bash
+./scripts/bootstrap.sh --check
+node scripts/selftest.mjs
+node scripts/doctor.mjs --ci
+node scripts/smoke.mjs
+```
+
+PowerShell:
+
+```powershell
+pwsh ./scripts/bootstrap.ps1 -Check
+node scripts/selftest.mjs
+node scripts/doctor.mjs --ci
+node scripts/smoke.mjs
+```
+
+## First Codex Session
+
+1. Run `./scripts/codex-portable.sh` (or plain `codex`) inside the repo.
+2. Codex will ask whether to trust this folder. Say yes — project-level `.codex/config.toml`, skills, and agents are ignored until the repo is trusted. That is a Codex safety feature, and it means nothing in this template can affect Codex before you have read it and opted in.
+3. Try a first prompt: "Read AGENTS.md and summarize how to work in this repo."
+4. From there, Codex has the working agreement, one workflow skill, and six read-only reviewer agents available.
 
 ## What Good Looks Like
 
 A healthy checkout should end with output like this:
 
 ```text
-doctor passed.
+Final smoke test passed.
+journey bundle passed: 89 source files, codex-safe-starter@1.1.0
 secret scan passed.
 path check passed.
-Final smoke test passed.
-journey bundle passed: 79 source files, codex-safe-starter@1.0.0
-clean-copy portability passed: <temporary-copy>/repo
+clean-copy portability passed.
 smoke passed.
 ```
 
@@ -106,6 +155,7 @@ That means the operating layer is present, the project agents are read-only, the
 
 ```bash
 ./scripts/bootstrap.sh --check
+node scripts/selftest.mjs
 node scripts/doctor.mjs --ci
 node scripts/secret-scan.mjs
 node scripts/smoke.mjs
@@ -119,6 +169,8 @@ MCP, hooks, rules, plugins, permission profiles, and Promptfoo are documented as
 ## Journey Kit
 
 This template includes `kit.md` and a dependency-free Journey bundle helper:
+
+Journey is an optional publishing surface for sharing a reusable kit. If you do not use Journey, you can ignore `kit.md` and `scripts/journey-bundle.mjs`; nothing else depends on them beyond a packaging check.
 
 ```bash
 node scripts/journey-bundle.mjs --check

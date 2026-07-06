@@ -1,5 +1,7 @@
 name: Promptfoo Evals
 
+# Optional; skips without OPENAI_API_KEY.
+
 on:
   workflow_dispatch:
   pull_request:

@@ -1,0 +1,30 @@
+name: Codex behavior drift
+description: Report when current Codex behavior no longer matches the docs or checks.
+title: "[Drift]: "
+labels: ["drift", "documentation"]
+body:
+  - type: input
+    id: codex-version
+    attributes:
+      label: Codex version or surface
+      description: Include CLI/Desktop version if you know it.
+      placeholder: "Example: Codex CLI 0.x, Codex Desktop, ChatGPT Codex"
+  - type: textarea
+    id: observed
+    attributes:
+      label: What changed?
+      description: What did Codex do that differs from this repo's docs or assumptions?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did the repo say or expect?
+      description: Link the file or command if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction or evidence
+      description: Include commands, output, screenshots, or links to official docs if available.

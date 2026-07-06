@@ -83,6 +83,7 @@ const srcFilePaths = [
   "docs/public/launch-kit.md",
   "docs/public/quickstart.md",
   "docs/public/release-v1.0.0.md",
+  "docs/public/release-v1.1.0.md",
   "docs/public/why-this-exists.md",
   "kit.md",
   "package.json",
@@ -94,7 +95,16 @@ const srcFilePaths = [
   "scripts/codex-portable.sh",
   "scripts/doctor.mjs",
   "scripts/journey-bundle.mjs",
+  "scripts/lib/agent-toml.mjs",
+  "scripts/lib/copy.mjs",
+  "scripts/lib/drift.mjs",
+  "scripts/lib/frontmatter.mjs",
+  "scripts/lib/fsx.mjs",
+  "scripts/lib/links.mjs",
+  "scripts/lib/markers.mjs",
+  "scripts/lib/text.mjs",
   "scripts/secret-scan.mjs",
+  "scripts/selftest.mjs",
   "scripts/smoke.mjs",
   "skills/README.md"
 ];
@@ -110,7 +120,7 @@ const manifest = {
   summary: "Clone a safe repo-local Codex operating layer with skills, read-only agents, portable home templates, and no-key validation.",
   description:
     "Codex Safe Starter packages a public, repo-local operating layer for safer Codex work: durable guidance, one canonical workflow skill, project-scoped read-only agents, conservative config, portable CODEX_HOME templates, staged optional integrations, and deterministic validation that requires no secrets.",
-  version: "1.0.0",
+  version: "1.1.0",
   license: "MIT",
   tags: ["codex", "agent-skills", "developer-tools", "safety", "template"],
   model: {

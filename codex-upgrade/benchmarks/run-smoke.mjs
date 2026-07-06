@@ -5,7 +5,7 @@ import { exists, read } from "../../scripts/lib/fsx.mjs";
 
 const root = process.cwd();
 const finalMode = process.argv.includes("--final");
-const skipDelegate = process.env.APEX_RUN_SMOKE_SKIP_DELEGATE === "1";
+const skipDelegate = process.env.CODEX_SAFE_RUN_SMOKE_SKIP_DELEGATE === "1";
 const failures = [];
 
 function requireFile(rel) {

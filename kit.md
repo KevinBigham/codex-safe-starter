@@ -3,7 +3,7 @@ schema: kit/1.0
 slug: codex-safe-starter
 title: Codex Safe Starter
 summary: Clone a safe repo-local Codex operating layer with skills, read-only agents, portable home templates, and no-key validation.
-version: 1.0.0
+version: 1.1.0
 owner: kevin-bigham
 license: MIT
 tags:
