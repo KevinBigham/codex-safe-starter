@@ -27,6 +27,7 @@ Do not casually touch files outside this repository. All Git operations must run
 - Bootstrap check: `./scripts/bootstrap.sh --check`
 - Doctor: `node scripts/doctor.mjs`
 - CI doctor: `node scripts/doctor.mjs --ci`
+- Selftest: `node scripts/selftest.mjs`
 - Smoke test: `node scripts/smoke.mjs`
 - Secret scan: `node scripts/secret-scan.mjs`
 - Legacy final smoke: `node codex-upgrade/benchmarks/run-smoke.mjs --final`
@@ -94,7 +95,7 @@ Use `docs/codex/code_review.md` for the full checklist.
 ## Git Rules
 
 - Confirm the repo root before staging: `git rev-parse --show-toplevel`.
-- Run `node scripts/secret-scan.mjs`, `node scripts/doctor.mjs --ci`, `node scripts/smoke.mjs`, and `node codex-upgrade/benchmarks/run-smoke.mjs --final` before committing.
+- Run `node scripts/secret-scan.mjs`, `node scripts/selftest.mjs`, `node scripts/doctor.mjs --ci`, `node scripts/smoke.mjs`, and `node codex-upgrade/benchmarks/run-smoke.mjs --final` before committing.
 - Stage only intended Codex Safe Starter files, including `.agents/skills/` and `.codex/agents/` when they changed.
 - Public template releases must be sanitized and pushed from a clean repo with no private history. Personal adaptations should default to private.
 
@@ -104,7 +105,7 @@ Use `docs/codex/code_review.md` for the full checklist.
 - Canonical skills live under `.agents/skills/`; project agents live under `.codex/agents/` and remain read-only.
 - Commands in this file and `docs/codex/testing.md` are current.
 - Verification ran or the exact reason it could not run is recorded.
-- Final completion uses `node scripts/smoke.mjs` and `node codex-upgrade/benchmarks/run-smoke.mjs --final`.
+- Final completion uses `node scripts/selftest.mjs`, `node scripts/smoke.mjs`, and `node codex-upgrade/benchmarks/run-smoke.mjs --final`.
 - Security and rollback notes are present for config, dependency, install, hook, MCP, rule, plugin, agent, skill, or automation changes.
 - Final response names changed files, verification, skipped items, risks, and next best move.
 

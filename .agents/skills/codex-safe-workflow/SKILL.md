@@ -13,6 +13,7 @@ Use this skill for changes to the Codex Safe Starter repo. It is the canonical r
 4. Do not install tools by default. Stage install proposals in `codex-upgrade/SECURITY_REVIEW.md`.
 5. Run:
    - `node scripts/secret-scan.mjs`
+   - `node scripts/selftest.mjs`
    - `node scripts/doctor.mjs --ci`
    - `node scripts/smoke.mjs`
    - `node codex-upgrade/benchmarks/run-smoke.mjs --final`

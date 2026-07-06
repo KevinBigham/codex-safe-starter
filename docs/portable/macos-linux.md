@@ -6,6 +6,14 @@
 ./scripts/bootstrap.sh --check
 ```
 
+If ignored `.codex-home/` template-managed files are stale:
+
+```bash
+./scripts/bootstrap.sh --check --refresh
+```
+
+Refresh writes a backup before replacing changed template-managed files.
+
 Required tools:
 
 - Git

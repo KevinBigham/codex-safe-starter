@@ -37,6 +37,7 @@ Create a new repo from the template on GitHub, or clone it directly:
 git clone https://github.com/KevinBigham/codex-safe-starter.git codex-safe-starter
 cd codex-safe-starter
 ./scripts/bootstrap.sh --check
+node scripts/selftest.mjs
 node scripts/doctor.mjs --ci
 node scripts/secret-scan.mjs
 node scripts/smoke.mjs
@@ -50,6 +51,7 @@ git clone https://github.com/KevinBigham/codex-safe-starter.git codex-safe-start
 cd codex-safe-starter
 pwsh ./scripts/bootstrap.ps1 -Check
 node scripts/doctor.mjs --ci
+node scripts/selftest.mjs
 node scripts/secret-scan.mjs
 node scripts/smoke.mjs
 pwsh ./scripts/codex-portable.ps1

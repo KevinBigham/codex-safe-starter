@@ -24,6 +24,7 @@ Run:
 
 ```bash
 node scripts/secret-scan.mjs
+node scripts/selftest.mjs
 node scripts/doctor.mjs --ci
 node scripts/smoke.mjs
 ```

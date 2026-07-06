@@ -75,6 +75,20 @@ CODEX_HOME="$PWD/.codex-home"
 
 Then it launches `codex` with the arguments you pass. This isolates local Codex state for this repo without changing global `~/.codex`.
 
+If bootstrap or doctor warns that ignored `.codex-home/` template-managed files are stale, refresh only those template files:
+
+```bash
+./scripts/bootstrap.sh --check --refresh
+```
+
+PowerShell:
+
+```powershell
+pwsh ./scripts/bootstrap.ps1 -Check -Refresh
+```
+
+Refresh skips identical files. When a destination file differs, bootstrap writes a `.bak` file before replacing the template-managed copy. Non-template files under `.codex-home/` are never deleted automatically.
+
 ## Updating The System
 
 1. Pull the latest public template repo changes.
