@@ -3,6 +3,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { listFiles } from "./lib/fsx.mjs";
+import { sniffTextFile } from "./lib/text.mjs";
 
 const root = process.cwd();
 const staged = process.argv.includes("--staged");
@@ -29,24 +31,15 @@ const patterns = [
   { name: "OpenAI sk token", regex: /\bsk-[A-Za-z0-9_-]{16,}/ },
   { name: "GitHub ghp token", regex: /\bghp_[A-Za-z0-9_]{16,}/ },
   { name: "GitHub gho token", regex: /\bgho_[A-Za-z0-9_]{16,}/ },
+  { name: "GitHub fine-grained PAT", regex: /\bgithub_pat_[A-Za-z0-9_]{20,}/ },
+  { name: "AWS access key id", regex: /\bAKIA[0-9A-Z]{16}\b/ },
+  { name: "Slack token", regex: /\bxox[baprs]-[A-Za-z0-9-]{10,}/ },
   { name: "npm token", regex: /\bnpm_[A-Za-z0-9_]{16,}/ },
   { name: "OpenSSH private key", regex: /BEGIN OPENSSH PRIVATE KEY/ },
   { name: "RSA private key", regex: /BEGIN RSA PRIVATE KEY/ },
   { name: "unsafe CODEX_HOME assignment", regex: /(?:^|\s)(?:export\s+)?CODEX_HOME\s*=\s*["']?(?:\/|~)/ },
   { name: "unsafe PowerShell CODEX_HOME assignment", regex: /\$env:CODEX_HOME\s*=\s*["']?(?:\/|~)/ }
 ];
-
-function listFiles(dir) {
-  const out = [];
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (skipDirs.has(entry.name)) continue;
-    const full = path.join(dir, entry.name);
-    const rel = path.relative(root, full);
-    if (entry.isDirectory()) out.push(...listFiles(full));
-    else out.push(rel);
-  }
-  return out;
-}
 
 function stagedFiles() {
   const result = spawnSync("git", ["diff", "--cached", "--name-only", "--diff-filter=ACMRT"], {
@@ -60,14 +53,17 @@ function stagedFiles() {
 function isText(rel) {
   if (rel === ".gitignore") return true;
   const ext = path.extname(rel);
-  return textExtensions.has(ext);
+  if (textExtensions.has(ext)) return true;
+  if (ext) return false;
+  const full = path.join(root, rel);
+  return sniffTextFile(full);
 }
 
 function allowedLine(line) {
   return line.includes("secret-scan: allow");
 }
 
-const files = staged ? stagedFiles() : listFiles(root);
+const files = staged ? stagedFiles() : listFiles(root, ".", { skipDirs });
 const localHome = process.env.HOME || "";
 const legacyBundleName = ["Apex", "Codex", "Mission", "Bundle"].join("_");
 

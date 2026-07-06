@@ -1,6 +1,6 @@
 # Apex Codex OS v3 `/goal` Prompt
 
-Copy `APEX_CODEX_OS_V3_MISSION.md` into the repo root as `MISSION.md` first. Then start a fresh Codex chat connected to the `apex-codex-os` repo and paste this:
+Use the repo-root `MISSION.md` as the source of truth. Then start a fresh Codex chat connected to the `apex-codex-os` repo and paste this:
 
 ```text
 /goal Follow the repo-root MISSION.md as the source of truth and upgrade Apex Codex OS v2 into the v3 current-discovery operating layer. First read MISSION.md, AGENTS.md, README.md, .codex/config.toml, .gitignore, package.json, scripts/doctor.mjs, scripts/smoke.mjs, scripts/secret-scan.mjs, codex-upgrade/benchmarks/run-smoke.mjs, docs/codex/*, the current skill folder, and the current portable-home agent templates. Then write a short plan and implement only small, reviewable, repo-local changes.

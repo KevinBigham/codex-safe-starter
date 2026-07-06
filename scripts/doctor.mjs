@@ -4,6 +4,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { validateProjectAgents } from "./lib/agent-toml.mjs";
+import { checkHomeAgents, checkTemplateDrift } from "./lib/drift.mjs";
+import { exists as fsxExists, listFiles as fsxListFiles, read as fsxRead } from "./lib/fsx.mjs";
+import { validateSkillTree } from "./lib/frontmatter.mjs";
+import { checkReferencedPaths, docsUnder } from "./lib/links.mjs";
+import { checkMarkers } from "./lib/markers.mjs";
 
 const root = process.cwd();
 const ci = process.argv.includes("--ci") || process.env.CI === "true";
@@ -12,11 +18,15 @@ const failures = [];
 const warnings = [];
 
 function exists(rel) {
-  return fs.existsSync(path.join(root, rel));
+  return fsxExists(root, rel);
 }
 
 function read(rel) {
-  return fs.readFileSync(path.join(root, rel), "utf8");
+  return fsxRead(root, rel);
+}
+
+function listFiles(dir) {
+  return fsxListFiles(root, dir);
 }
 
 function checkFile(rel) {
@@ -76,6 +86,15 @@ const requiredFiles = [
   "scripts/doctor.mjs",
   "scripts/smoke.mjs",
   "scripts/secret-scan.mjs",
+  "scripts/selftest.mjs",
+  "scripts/lib/agent-toml.mjs",
+  "scripts/lib/copy.mjs",
+  "scripts/lib/drift.mjs",
+  "scripts/lib/frontmatter.mjs",
+  "scripts/lib/fsx.mjs",
+  "scripts/lib/links.mjs",
+  "scripts/lib/markers.mjs",
+  "scripts/lib/text.mjs",
   "scripts/clean-generated.mjs",
   ".agents/skills/apex-codex-workflow/SKILL.md",
   ".agents/skills/apex-codex-workflow/references/workflow-checklist.md",
@@ -84,79 +103,8 @@ const requiredFiles = [
 
 for (const rel of requiredFiles) checkFile(rel);
 
-function listFiles(dir) {
-  const absolute = path.join(root, dir);
-  if (!fs.existsSync(absolute)) return [];
-  const out = [];
-  for (const entry of fs.readdirSync(absolute, { withFileTypes: true })) {
-    const rel = path.join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...listFiles(rel));
-    else out.push(rel);
-  }
-  return out;
-}
-
-function parseSkillMetadata(rel) {
-  const text = read(rel);
-  const match = text.match(/^---\s*\n([\s\S]*?)\n---\s*\n/);
-  if (!match) {
-    failures.push(`${rel} missing YAML frontmatter`);
-    return {};
-  }
-  const metadata = {};
-  for (const line of match[1].split(/\r?\n/)) {
-    const field = line.match(/^([A-Za-z0-9_-]+):\s*(.+?)\s*$/);
-    if (field) metadata[field[1]] = field[2].replace(/^["']|["']$/g, "");
-  }
-  for (const key of ["name", "description"]) {
-    if (!metadata[key]) failures.push(`${rel} frontmatter missing ${key}`);
-  }
-  return metadata;
-}
-
-function parseAgentToml(rel) {
-  const text = read(rel);
-  const lines = text.split(/\r?\n/);
-  const data = {};
-  for (let index = 0; index < lines.length; index += 1) {
-    const raw = lines[index];
-    const line = raw.trim();
-    if (!line || line.startsWith("#")) continue;
-    if (/^\[[^\]]+\]$/.test(line)) continue;
-
-    const multiline = line.match(/^([A-Za-z0-9_]+)\s*=\s*"""$/);
-    if (multiline) {
-      const value = [];
-      index += 1;
-      while (index < lines.length && lines[index].trim() !== '"""') {
-        value.push(lines[index]);
-        index += 1;
-      }
-      if (index >= lines.length) failures.push(`${rel}: unterminated multiline value for ${multiline[1]}`);
-      data[multiline[1]] = value.join("\n");
-      continue;
-    }
-
-    const scalar = line.match(/^([A-Za-z0-9_]+)\s*=\s*"([^"]*)"\s*$/);
-    if (scalar) {
-      data[scalar[1]] = scalar[2];
-      continue;
-    }
-
-    failures.push(`${rel}:${index + 1}: unsupported TOML shape for project agent`);
-  }
-  return data;
-}
-
-const skillFiles = listFiles(".agents/skills").filter((rel) => path.basename(rel) === "SKILL.md");
-const skillNames = new Map();
-if (!skillFiles.length) failures.push("no canonical repo skills found under .agents/skills");
-for (const rel of skillFiles) {
-  const metadata = parseSkillMetadata(rel);
-  if (!metadata.name) continue;
-  if (skillNames.has(metadata.name)) failures.push(`duplicate canonical skill name ${metadata.name}: ${skillNames.get(metadata.name)} and ${rel}`);
-  skillNames.set(metadata.name, rel);
-}
+const skillResult = validateSkillTree(root, ".agents/skills");
+failures.push(...skillResult.failures);
 
 const legacyLiveSkills = listFiles("skills").filter((rel) => path.basename(rel) === "SKILL.md");
 for (const rel of legacyLiveSkills) {
@@ -171,23 +119,19 @@ const expectedAgents = [
   "eval_designer",
   "docs_researcher"
 ];
-const agentFiles = listFiles(".codex/agents").filter((rel) => rel.endsWith(".toml"));
-const agentNames = new Map();
-for (const name of expectedAgents) checkFile(`.codex/agents/${name}.toml`);
-for (const rel of agentFiles) {
-  const agent = parseAgentToml(rel);
-  for (const key of ["name", "description", "developer_instructions"]) {
-    if (!agent[key]) failures.push(`${rel} missing required field ${key}`);
-  }
-  if (agent.name) {
-    if (agentNames.has(agent.name)) failures.push(`duplicate project agent name ${agent.name}: ${agentNames.get(agent.name)} and ${rel}`);
-    agentNames.set(agent.name, rel);
-  }
-  if (agent.sandbox_mode !== "read-only") failures.push(`${rel} must keep sandbox_mode = "read-only"`);
-}
-for (const name of expectedAgents) {
-  if (!agentNames.has(name)) failures.push(`missing project agent name ${name}`);
-}
+const agentResult = validateProjectAgents(root, ".codex/agents", expectedAgents, { requireReadOnly: true });
+failures.push(...agentResult.failures);
+
+warnings.push(...checkTemplateDrift(root, {
+  templateDir: ".codex-home-template",
+  homeDir: ".codex-home",
+  refreshHint: "run bootstrap with --refresh"
+}).warnings);
+warnings.push(...checkHomeAgents(root, { agentsDir: ".codex-home/agents" }).warnings);
+failures.push(...checkReferencedPaths(root, {
+  docs: ["AGENTS.md", "README.md", "MISSION.md", ...docsUnder(root, "docs")],
+  prefixes: new Set([".agents", ".codex", ".codex-home-template", ".github", "codex-upgrade", "docs", "scripts", "skills"])
+}).failures);
 
 if (exists("AGENTS.md")) {
   const lines = read("AGENTS.md").trimEnd().split(/\r?\n/).length;
@@ -200,7 +144,7 @@ if (exists("AGENTS.md")) {
 
 if (exists(".codex/config.toml")) {
   const config = read(".codex/config.toml");
-  for (const marker of [
+  const requiredMarkers = [
     'approval_policy = "on-request"',
     'sandbox_mode = "workspace-write"',
     'approvals_reviewer = "user"',
@@ -210,10 +154,8 @@ if (exists(".codex/config.toml")) {
     "[agents]",
     "max_threads = 4",
     "max_depth = 1"
-  ]) {
-    if (!config.includes(marker)) failures.push(`.codex/config.toml missing ${marker}`);
-  }
-  for (const forbidden of [
+  ];
+  const forbiddenMarkers = [
     'sandbox_mode = "danger-full-access"',
     "network_access = true",
     'approval_policy = "on-failure"',
@@ -235,9 +177,9 @@ if (exists(".codex/config.toml")) {
     "[mcp_servers",
     "[hooks",
     "[plugins"
-  ]) {
-    if (config.includes(forbidden)) failures.push(`.codex/config.toml contains forbidden marker ${forbidden}`);
-  }
+  ];
+  const markerResult = checkMarkers(config, { required: requiredMarkers, forbidden: forbiddenMarkers });
+  for (const failure of markerResult.failures) failures.push(`.codex/config.toml ${failure}`);
   if (/\bdefault_permissions\s*=/.test(config) && (/\bsandbox_mode\s*=/.test(config) || config.includes("[sandbox_workspace_write]"))) {
     failures.push(".codex/config.toml mixes default_permissions with legacy sandbox_mode/sandbox_workspace_write");
   }

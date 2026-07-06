@@ -3,13 +3,15 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MODE="check"
+REFRESH="false"
 
 for arg in "$@"; do
   case "$arg" in
     --check) MODE="check" ;;
     --install) MODE="install" ;;
+    --refresh) REFRESH="true" ;;
     -h|--help)
-      echo "Usage: ./scripts/bootstrap.sh [--check]"
+      echo "Usage: ./scripts/bootstrap.sh [--check] [--refresh]"
       exit 0
       ;;
     *)
@@ -53,14 +55,35 @@ check_tool docker optional "Install Docker only if a future benchmark requires c
 
 mkdir -p .codex-home .cache .tmp
 
+backup_path() {
+  local dest="$1"
+  local backup="${dest}.bak"
+  if [ -e "$backup" ]; then
+    backup="${dest}.bak.$(date +%Y%m%d%H%M%S)"
+  fi
+  printf '%s\n' "$backup"
+}
+
 if [ -d ".codex-home-template" ]; then
   while IFS= read -r -d '' src; do
     rel="${src#.codex-home-template/}"
     dest=".codex-home/$rel"
     mkdir -p "$(dirname "$dest")"
-    if [ ! -e "$dest" ]; then
+    if [ "$REFRESH" = "true" ] && [ -e "$dest" ] && ! cmp -s "$src" "$dest"; then
+      backup="$(backup_path "$dest")"
+      cp "$dest" "$backup"
+      cp "$src" "$dest"
+      echo "backup: $backup"
+      echo "refreshed: $dest"
+    elif [ "$REFRESH" = "true" ] && [ ! -e "$dest" ]; then
+      cp "$src" "$dest"
+      echo "refreshed: $dest"
+    elif [ ! -e "$dest" ]; then
       cp "$src" "$dest"
       echo "created: $dest"
+    elif ! cmp -s "$src" "$dest"; then
+      echo "warning: stale portable home file: $dest"
+      echo "  next: run ./scripts/bootstrap.sh --check --refresh to refresh template-managed files"
     fi
   done < <(find .codex-home-template -type f -print0)
 fi

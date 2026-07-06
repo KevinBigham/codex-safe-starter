@@ -4,11 +4,17 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { validateProjectAgents } from "./lib/agent-toml.mjs";
+import { copyCleanRepo } from "./lib/copy.mjs";
+import { checkHomeAgents, checkTemplateDrift } from "./lib/drift.mjs";
+import { exists as fsxExists, read as fsxRead, readJson as fsxReadJson, listFiles as fsxListFiles } from "./lib/fsx.mjs";
+import { validateSkillTree } from "./lib/frontmatter.mjs";
 
 const root = process.cwd();
 const noCleanCopy = process.argv.includes("--no-clean-copy");
 const child = process.env.APEX_SMOKE_CHILD === "1";
 const failures = [];
+const warnings = [];
 
 function run(label, command, args, options = {}) {
   const result = spawnSync(command, args, {
@@ -22,32 +28,24 @@ function run(label, command, args, options = {}) {
 }
 
 function readJson(rel) {
-  try {
-    return JSON.parse(fs.readFileSync(path.join(root, rel), "utf8"));
-  } catch (error) {
+  const { value, error } = fsxReadJson(root, rel);
+  if (error) {
     failures.push(`${rel} JSON parse failed: ${error.message}`);
     return null;
   }
+  return value;
 }
 
 function exists(rel) {
-  return fs.existsSync(path.join(root, rel));
+  return fsxExists(root, rel);
 }
 
 function read(rel) {
-  return fs.readFileSync(path.join(root, rel), "utf8");
+  return fsxRead(root, rel);
 }
 
 function listFiles(dir) {
-  const absolute = path.join(root, dir);
-  if (!fs.existsSync(absolute)) return [];
-  const out = [];
-  for (const entry of fs.readdirSync(absolute, { withFileTypes: true })) {
-    const rel = path.join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...listFiles(rel));
-    else out.push(rel);
-  }
-  return out;
+  return fsxListFiles(root, dir);
 }
 
 function requireIncludes(rel, needle) {
@@ -58,69 +56,11 @@ function requireIncludes(rel, needle) {
   if (!read(rel).includes(needle)) failures.push(`${rel} missing ${JSON.stringify(needle)}`);
 }
 
-function parseSkillMetadata(rel) {
-  const text = read(rel);
-  const match = text.match(/^---\s*\n([\s\S]*?)\n---\s*\n/);
-  if (!match) {
-    failures.push(`${rel} missing YAML frontmatter`);
-    return {};
-  }
-  const metadata = {};
-  for (const line of match[1].split(/\r?\n/)) {
-    const field = line.match(/^([A-Za-z0-9_-]+):\s*(.+?)\s*$/);
-    if (field) metadata[field[1]] = field[2].replace(/^["']|["']$/g, "");
-  }
-  return metadata;
-}
-
-function parseAgentToml(rel) {
-  const text = read(rel);
-  const fields = {};
-  const single = /^([A-Za-z0-9_]+)\s*=\s*"([^"]*)"\s*$/;
-  const lines = text.split(/\r?\n/);
-  for (let index = 0; index < lines.length; index += 1) {
-    const line = lines[index].trim();
-    if (!line || line.startsWith("#")) continue;
-    const multiline = line.match(/^([A-Za-z0-9_]+)\s*=\s*"""$/);
-    if (multiline) {
-      const value = [];
-      index += 1;
-      while (index < lines.length && lines[index].trim() !== '"""') {
-        value.push(lines[index]);
-        index += 1;
-      }
-      if (index >= lines.length) failures.push(`${rel}: unterminated multiline value for ${multiline[1]}`);
-      fields[multiline[1]] = value.join("\n");
-      continue;
-    }
-    const scalar = line.match(single);
-    if (scalar) {
-      fields[scalar[1]] = scalar[2];
-      continue;
-    }
-    failures.push(`${rel}:${index + 1}: unsupported TOML shape for project agent`);
-  }
-  return fields;
-}
-
 function validateCurrentDiscovery() {
-  const skillFiles = listFiles(".agents/skills").filter((rel) => path.basename(rel) === "SKILL.md");
-  if (!skillFiles.length) failures.push("no canonical skill under .agents/skills");
-  const names = new Set();
-  for (const rel of skillFiles) {
-    const metadata = parseSkillMetadata(rel);
-    for (const key of ["name", "description"]) {
-      if (!metadata[key]) failures.push(`${rel} missing skill ${key}`);
-    }
-    if (metadata.name) {
-      if (names.has(metadata.name)) failures.push(`duplicate skill name ${metadata.name}`);
-      names.add(metadata.name);
-    }
-  }
-  for (const rel of listFiles("skills").filter((item) => path.basename(item) === "SKILL.md")) {
+  failures.push(...validateSkillTree(root, ".agents/skills").failures);
+  for (const rel of listFiles("skills").filter((item) => item.split("/").pop() === "SKILL.md")) {
     failures.push(`legacy live skill remains outside .agents/skills: ${rel}`);
   }
-
   const expectedAgents = [
     "repo_explorer",
     "code_reviewer",
@@ -129,27 +69,13 @@ function validateCurrentDiscovery() {
     "eval_designer",
     "docs_researcher"
   ];
-  const agentNames = new Set();
-  for (const name of expectedAgents) {
-    const rel = `.codex/agents/${name}.toml`;
-    if (!exists(rel)) {
-      failures.push(`missing project agent: ${rel}`);
-      continue;
-    }
-    const fields = parseAgentToml(rel);
-    for (const key of ["name", "description", "developer_instructions"]) {
-      if (!fields[key]) failures.push(`${rel} missing ${key}`);
-    }
-    if (fields.name) agentNames.add(fields.name);
-    if (fields.sandbox_mode !== "read-only") failures.push(`${rel} must be read-only`);
-  }
-  for (const name of expectedAgents) {
-    if (!agentNames.has(name)) failures.push(`missing project agent name ${name}`);
-  }
+  failures.push(...validateProjectAgents(root, ".codex/agents", expectedAgents, { requireReadOnly: true }).failures);
 }
 
 if (exists("codex-upgrade/benchmarks/run-smoke.mjs")) {
-  run("legacy benchmark smoke", process.execPath, ["codex-upgrade/benchmarks/run-smoke.mjs", "--final"]);
+  run("legacy benchmark smoke", process.execPath, ["codex-upgrade/benchmarks/run-smoke.mjs", "--final"], {
+    env: { APEX_RUN_SMOKE_SKIP_DELEGATE: "1" }
+  });
 }
 
 validateCurrentDiscovery();
@@ -192,34 +118,31 @@ requireIncludes(".codex/README.md", ".codex/agents/");
 
 run("secret scan", process.execPath, ["scripts/secret-scan.mjs"]);
 run("portable path check", process.execPath, ["scripts/secret-scan.mjs", "--path-check"]);
+warnings.push(...checkTemplateDrift(root, {
+  templateDir: ".codex-home-template",
+  homeDir: ".codex-home",
+  refreshHint: "run bootstrap with --refresh"
+}).warnings);
+warnings.push(...checkHomeAgents(root, { agentsDir: ".codex-home/agents" }).warnings);
 
 if (!noCleanCopy && !child) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "apex-codex-os-"));
   const copyRoot = path.join(tmp, "repo");
-  fs.mkdirSync(copyRoot);
-  const rsync = spawnSync("rsync", [
-    "-a",
-    "--delete",
-    "--exclude=.git",
-    "--exclude=.codex-home",
-    "--exclude=.cache",
-    "--exclude=.tmp",
-    "--exclude=node_modules",
-    "--exclude=.promptfoo",
-    `${root}/`,
-    `${copyRoot}/`
-  ], { encoding: "utf8", stdio: "inherit" });
-  if (rsync.status !== 0) {
-    failures.push("clean-copy rsync failed");
-  } else {
+  try {
+    copyCleanRepo(root, copyRoot);
     const result = run("clean-copy smoke", process.execPath, ["scripts/smoke.mjs", "--no-clean-copy"], {
       cwd: copyRoot,
       env: { APEX_SMOKE_CHILD: "1", APEX_CODEX_ALLOW_MISSING_CODEX: "1" }
     });
-    if (result.status === 0) console.log(`clean-copy portability passed: ${copyRoot}`);
+    if (result.status === 0) console.log("clean-copy portability passed.");
+  } catch (error) {
+    failures.push(`clean-copy portability failed: ${error.message}`);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
   }
 }
 
+for (const warning of warnings) console.warn(`warning: ${warning}`);
 if (failures.length) {
   console.error("smoke failed:");
   for (const failure of failures) console.error(`- ${failure}`);

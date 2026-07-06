@@ -51,6 +51,7 @@ pwsh ./scripts/codex-portable.ps1
 ```bash
 ./scripts/bootstrap.sh --check
 node scripts/doctor.mjs --ci
+node scripts/selftest.mjs
 node scripts/doctor.mjs
 node scripts/smoke.mjs
 node scripts/secret-scan.mjs
@@ -58,6 +59,7 @@ node codex-upgrade/benchmarks/run-smoke.mjs --final
 ```
 
 Use `./scripts/codex-portable.sh` when you want this repo's ignored `.codex-home/` as `CODEX_HOME`.
+If bootstrap or doctor warns that ignored `.codex-home/` template-managed files are stale, run `./scripts/bootstrap.sh --check --refresh` or `pwsh ./scripts/bootstrap.ps1 -Check -Refresh`. Refresh skips identical files and backs up changed destination files before overwriting them.
 
 ## Update And Rollback
 

@@ -19,7 +19,7 @@ node codex-upgrade/benchmarks/run-smoke.mjs --final
 Use scoped staging from the isolated repo root:
 
 ```bash
-git add README.md MISSION.md AGENTS.md CODEX_STACK_REPORT.md PORTABILITY_REPORT.md PUSH_INSTRUCTIONS.md .gitignore package.json promptfooconfig.yaml .agents .codex .codex-home-template .github codex-upgrade docs scripts skills APEX_CODEX_OS_V3_MISSION.md APEX_CODEX_OS_V3_GOAL_PROMPT.md
+git add README.md MISSION.md AGENTS.md CODEX_STACK_REPORT.md PORTABILITY_REPORT.md PUSH_INSTRUCTIONS.md .gitignore package.json promptfooconfig.yaml .agents .codex .codex-home-template .github codex-upgrade docs scripts skills APEX_CODEX_OS_V3_GOAL_PROMPT.md
 ```
 
 Do not run broad Git commands from a parent directory.

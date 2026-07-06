@@ -1,6 +1,7 @@
 param(
   [switch]$Check,
-  [switch]$Install
+  [switch]$Install,
+  [switch]$Refresh
 )
 
 $ErrorActionPreference = "Stop"
@@ -30,6 +31,15 @@ function Check-Tool {
   }
 }
 
+function Backup-Path {
+  param([string]$Dest)
+  $backup = "$Dest.bak"
+  if (Test-Path $backup) {
+    $backup = "$Dest.bak.$(Get-Date -Format 'yyyyMMddHHmmss')"
+  }
+  return $backup
+}
+
 Check-Tool git required "Install Git from https://git-scm.com/ or winget."
 Check-Tool node required "Install Node.js 20+ from https://nodejs.org/ or winget."
 Check-Tool npm required "Install npm with Node.js."
@@ -46,9 +56,21 @@ if (Test-Path ".codex-home-template") {
     $rel = $_.FullName.Substring((Resolve-Path ".codex-home-template").Path.Length).TrimStart([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar)
     $dest = Join-Path ".codex-home" $rel
     New-Item -ItemType Directory -Force (Split-Path -Parent $dest) | Out-Null
-    if (!(Test-Path $dest)) {
+    if ($Refresh -and (Test-Path $dest) -and ([IO.File]::ReadAllText($_.FullName) -ne [IO.File]::ReadAllText($dest))) {
+      $backup = Backup-Path $dest
+      Copy-Item $dest $backup
+      Copy-Item $_.FullName $dest -Force
+      Write-Host "backup: $backup"
+      Write-Host "refreshed: $dest"
+    } elseif ($Refresh -and !(Test-Path $dest)) {
+      Copy-Item $_.FullName $dest -Force
+      Write-Host "refreshed: $dest"
+    } elseif (!(Test-Path $dest)) {
       Copy-Item $_.FullName $dest
       Write-Host "created: $dest"
+    } elseif ([IO.File]::ReadAllText($_.FullName) -ne [IO.File]::ReadAllText($dest)) {
+      Write-Host "warning: stale portable home file: $dest"
+      Write-Host "  next: run pwsh ./scripts/bootstrap.ps1 -Check -Refresh to refresh template-managed files"
     }
   }
 }

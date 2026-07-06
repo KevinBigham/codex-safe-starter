@@ -23,7 +23,7 @@ Before editing anything, read these files if present:
 9. `scripts/secret-scan.mjs`
 10. `codex-upgrade/benchmarks/run-smoke.mjs`
 11. `docs/codex/*`
-12. `skills/apex-codex-workflow/SKILL.md`
+12. `.agents/skills/apex-codex-workflow/SKILL.md`
 13. `.codex-home-template/agents/*`
 14. `.codex-home-template/*`
 15. `.github/workflows/*`

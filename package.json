@@ -10,6 +10,7 @@
     "doctor:ci": "node scripts/doctor.mjs --ci",
     "smoke": "node scripts/smoke.mjs",
     "final-smoke": "node codex-upgrade/benchmarks/run-smoke.mjs --final",
+    "selftest": "node scripts/selftest.mjs",
     "secret-scan": "node scripts/secret-scan.mjs",
     "clean": "node scripts/clean-generated.mjs"
   },

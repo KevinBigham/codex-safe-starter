@@ -13,6 +13,7 @@ Use this skill for changes to the Apex Codex OS repo. It is the canonical repo-s
 4. Do not install tools by default. Stage install proposals in `codex-upgrade/SECURITY_REVIEW.md`.
 5. Run:
    - `node scripts/secret-scan.mjs`
+   - `node scripts/selftest.mjs`
    - `node scripts/doctor.mjs --ci`
    - `node scripts/smoke.mjs`
    - `node codex-upgrade/benchmarks/run-smoke.mjs --final`

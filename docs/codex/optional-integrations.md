@@ -24,3 +24,5 @@ Keep examples disabled or in docs until approved:
 # url = "https://example.invalid/mcp"
 # default_tools_approval_mode = "prompt"
 ```
+
+If a staged documentation example names a future repo path that intentionally does not exist yet, place `path-check: allow` on that line or the line immediately above it so doctor does not treat it as a dead link.

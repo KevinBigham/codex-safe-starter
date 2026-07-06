@@ -8,6 +8,14 @@ Use PowerShell 7 or newer when possible.
 pwsh ./scripts/bootstrap.ps1 -Check
 ```
 
+If ignored `.codex-home/` template-managed files are stale:
+
+```powershell
+pwsh ./scripts/bootstrap.ps1 -Check -Refresh
+```
+
+Refresh writes a backup before replacing changed template-managed files.
+
 Required tools:
 
 - Git

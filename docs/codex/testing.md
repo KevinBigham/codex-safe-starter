@@ -8,13 +8,14 @@ The required local verification loop is:
 
 ```bash
 ./scripts/bootstrap.sh --check
+node scripts/selftest.mjs
 node scripts/secret-scan.mjs
 node scripts/doctor.mjs --ci
 node scripts/smoke.mjs
 node codex-upgrade/benchmarks/run-smoke.mjs --final
 ```
 
-These scripts validate required artifacts, canonical `.agents/skills/`, read-only `.codex/agents/`, safe config, Git isolation where applicable, secret markers, staged eval shape, docs references, and a clean-copy portability run.
+These scripts validate helper-library fixtures, required artifacts, canonical `.agents/skills/`, read-only `.codex/agents/`, safe config, Git isolation where applicable, secret markers, staged eval shape, docs references, and a clean-copy portability run.
 
 The legacy final mode also requires `codex-upgrade/benchmarks/SMOKE_TEST.md`, `codex-upgrade/benchmarks/RESULTS.md`, and `CODEX_STACK_REPORT.md`.
 

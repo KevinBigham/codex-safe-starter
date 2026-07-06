@@ -17,7 +17,6 @@ No third-party packages, global tools, active MCP servers, active plugins, activ
 Major v3 additions and updates:
 
 - `MISSION.md`
-- `APEX_CODEX_OS_V3_MISSION.md`
 - `APEX_CODEX_OS_V3_GOAL_PROMPT.md`
 - `README.md`
 - `AGENTS.md`
@@ -55,7 +54,7 @@ The old `skills/apex-codex-workflow/` live skill was replaced with pointer-only 
 
 ## Security Review Result
 
-- Secret scanning remains local and value-redacting.
+- Secret scanning remains local and value-redacting, including common GitHub fine-grained PAT, AWS access-key-id, Slack token, and extensionless text-file markers.
 - Project config contains no provider auth, bearer tokens, telemetry exporters, notification commands, profiles, active MCP, active hooks, active plugins, or permission profiles.
 - Project agents are read-only and cap fan-out through `[agents]`.
 - Optional integrations are documented in `docs/codex/optional-integrations.md` rather than activated.
@@ -67,6 +66,7 @@ Validated from the isolated repo:
 ```bash
 ./scripts/bootstrap.sh --check
 node scripts/doctor.mjs --ci
+node scripts/selftest.mjs
 node scripts/secret-scan.mjs
 node scripts/smoke.mjs
 node codex-upgrade/benchmarks/run-smoke.mjs --final
@@ -76,8 +76,10 @@ Result: pass.
 
 Notes:
 
-- `node scripts/doctor.mjs --ci` passed with a warning that no Git remote is configured.
+- `node scripts/doctor.mjs --ci` passed with warnings for ignored stale `.codex-home/` runtime files and unproven remote privacy.
+- `node scripts/selftest.mjs` passed, validating shared script helper fixtures from temp directories.
 - `node scripts/smoke.mjs` passed, including clean-copy portability validation.
+- Clean-copy validation uses Node filesystem APIs instead of requiring `rsync`, excludes ignored runtime directories at any depth, and removes the temp copy after the check.
 
 ## Validation Commands
 
@@ -85,6 +87,7 @@ Required no-key validation:
 
 ```bash
 npm run doctor:ci
+npm run selftest
 npm run smoke
 npm run final-smoke
 node scripts/secret-scan.mjs

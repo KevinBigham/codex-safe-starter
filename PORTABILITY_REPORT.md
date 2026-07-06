@@ -10,6 +10,8 @@ Date: 2026-07-04
 - Added read-only project agents under `.codex/agents/*.toml`.
 - Added conservative `[agents]` caps to `.codex/config.toml`.
 - Updated doctor, smoke, secret-scan, and final benchmark checks for v3 discovery paths.
+- Removed the `rsync` assumption from smoke clean-copy validation; Node.js 20+ performs the copy directly, excludes ignored runtime directories at any depth, and removes the temp copy after validation.
+- Added stale portable-home drift warnings for ignored `.codex-home/` state.
 - Added current behavior, operating layers, optional integrations, evals, and goal-contract docs.
 - Documented MCP, hooks, rules, plugins, Promptfoo, and permission profiles as staged rather than active.
 
@@ -20,6 +22,7 @@ git clone <PRIVATE_REPO_URL> apex-codex-os
 cd apex-codex-os
 ./scripts/bootstrap.sh --check
 node scripts/doctor.mjs --ci
+node scripts/selftest.mjs
 node scripts/smoke.mjs
 ./scripts/codex-portable.sh
 ```
@@ -120,6 +123,7 @@ Required validation for this v3 update:
 ```bash
 ./scripts/bootstrap.sh --check
 node scripts/doctor.mjs --ci
+node scripts/selftest.mjs
 node scripts/secret-scan.mjs
 node scripts/smoke.mjs
 node codex-upgrade/benchmarks/run-smoke.mjs --final
@@ -129,8 +133,11 @@ Result: pass.
 
 Notes:
 
-- Doctor passed with a warning that no Git remote is configured.
+- Doctor passed with warnings for ignored stale `.codex-home/` runtime files and unproven remote privacy.
+- Selftest passed from temp-dir fixtures.
 - Smoke passed, including clean-copy portability validation from a temp copy.
+- Smoke clean-copy validation does not require `rsync`.
+- Portable-home refresh skips identical files, backs up changed destination files, and does not delete non-template ignored home files.
 
 ## Rollback
 

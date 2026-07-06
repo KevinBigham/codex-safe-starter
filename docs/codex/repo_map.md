@@ -4,7 +4,6 @@
 
 - `README.md`: clone-anywhere quickstart.
 - `MISSION.md`: v3 mission contract.
-- `APEX_CODEX_OS_V3_MISSION.md`: archived v3 mission source used to refresh `MISSION.md`.
 - `APEX_CODEX_OS_V3_GOAL_PROMPT.md`: archived v3 goal prompt used for this upgrade.
 - `AGENTS.md`: concise Codex working agreement.
 - `.gitignore`: protects local runtime state, secrets, generated caches, and archives.
@@ -30,6 +29,8 @@
 - `scripts/doctor.mjs`: prerequisite, layout, Git, config, and portability diagnostics.
 - `scripts/smoke.mjs`: full local validation and clean-copy portability check.
 - `scripts/secret-scan.mjs`: conservative secret marker scan.
+- `scripts/selftest.mjs`: temp-dir fixture checks for shared validation helpers.
+- `scripts/lib/`: pure helper modules shared by validation scripts.
 - `scripts/clean-generated.mjs`: removes ignored generated runtime/cache directories.
 
 ## Durable Guidance
